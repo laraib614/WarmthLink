@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  /* Festive Warmth Brand Palette */
+  --color-cream: #FFF8F0;
+  --color-navy: #243B55;
+  --color-coral: #D76B50;
+  --color-amber: #E8AD65;
+  --color-peach: #F8E8DC;
+  --color-mist: #EAF0F5;
+  --color-slate: #667788;
+
+  /* Semantic Palette */
+  --color-success: #2F7D62;
+  --color-warning: #A9671F;
+  --color-danger: #B94C4C;
+
+  /* shadcn/ui Semantic Mappings */
+  --color-background: #FFF8F0;
+  --color-foreground: #243B55;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #243B55;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #243B55;
+  --color-primary: #D76B50;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F8E8DC;
+  --color-secondary-foreground: #243B55;
+  --color-muted: #EAF0F5;
+  --color-muted-foreground: #667788;
+  --color-accent: #E8AD65;
+  --color-accent-foreground: #243B55;
+  --color-destructive: #B94C4C;
+  --color-destructive-foreground: #FFFFFF;
+  --color-border: #E6DDD3;
+  --color-input: #D8CFC4;
+  --color-ring: #D76B50;
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Manrope", system-ui, -apple-system, sans-serif;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+}
