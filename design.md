@@ -62,17 +62,17 @@
 
 | Route | Component | Access |
 | :--- | :--- | :--- |
-| `/` | `LandingPage` | Public |
-| `/browse` | `BrowseRequestsPage` (filters, cards, optional `PrivacyAreaMap`, optional `CategorySummaryChart`, modals) | Public |
-| `/map` | `CommunityMapPage` | Public |
-| `/how-it-works` | `HowItWorksPage` | Public |
-| `/privacy` | `PrivacySafetyPage` | Public |
-| `/login` | `LoginPage` (2-column trust layout, Cognito SRP sign-in/up/confirm, or 2×2 role cards in local preview) | Public |
-| `/dashboard` | `DashboardPage` (role-tailored workspace hub, quick actions, live community activity snapshot) | Authenticated |
+| `/` | `LandingPage` (editorial hero photo, live open neighbor needs, 3 ways to help, 3-step story, Glacier Mist CTA band) | Public |
+| `/browse` | `BrowseRequestsPage` (borderless filters, underline Cards/Map switcher, editorial `RequestCard` grid, `PrivacyAreaMap`, modals) | Public |
+| `/map` | `CommunityMapPage` (interactive neighborhood zone map + active needs) | Public |
+| `/how-it-works` | `HowItWorksPage` (open 4-step lifecycle, underline role tabs, Glacier Mist CTA band) | Public |
+| `/privacy` | `PrivacySafetyPage` (public vs. volunteer comparison with icon checklists, open 6-point safety grid) | Public |
+| `/login` | `LoginPage` (centered card with Cognito SRP sign-in/up/confirm, or divided role-selector list in local preview) | Public |
+| `/dashboard` | `DashboardPage` (Midnight Blue header, borderless metric strip, borderless role actions, divided latest requests list) | Authenticated |
 | `/requests/new` | `NewRequestPage` (2-step private delivery card + `AidRequestForm` + quick-fill helper/map/upload) | `requester`, `admin` |
-| `/requests/:id` | `RequestDetailPage` (map, badges, `PledgeFormModal`, explicit click-to-reveal private address) | Public (private block authorized-only) |
-| `/volunteer` | `VolunteerDeliveryPage` (Deep Navy delivery header, active/completed trip counts, drop-off actions) | `volunteer`, `admin` |
-| `/admin` | `AdminTriagePage` (Mist Blue Coordinator Desk, status filter tabs, verified volunteer picker, chart) | `admin` |
+| `/requests/:id` | `RequestDetailPage` (map, bulleted items, `PledgeFormModal`, explicit click-to-reveal private address) | Public (private block authorized-only) |
+| `/volunteer` | `VolunteerDeliveryPage` (Midnight Blue delivery header with inline counts, divided active & completed lists) | `volunteer`, `admin` |
+| `/admin` | `AdminTriagePage` (Mist Blue Coordinator Desk, borderless summary strip, underline status tabs, divided queue, production-aware volunteer picker, `CategorySummaryChart`) | `admin` |
 | `*` | `NotFoundPage` | Public |
 
 ## 5. Visual Design System — "Alpine Twilight"

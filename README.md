@@ -44,7 +44,7 @@ WarmthLink is a privacy-first community aid coordination platform built for an A
 WarmthLink/
 ├── infra/                # AWS SAM template (template.yaml) and sample config
 ├── backend/              # FastAPI app, auth/RBAC, DynamoDB/Memory repos, S3, AI, geocode, pytest
-├── frontend/             # React 19 + Vite SPA (Festive Warmth theme, pages, hooks, Vitest)
+├── frontend/             # React 19 + Vite SPA (Alpine Twilight theme, hero media, pages, hooks, Vitest)
 ├── docs/api-contract.md  # Shared REST & privacy contract
 ├── scripts/              # Demo data seeding script (seed_demo_data.py)
 ├── amplify.yml           # AWS Amplify build & HTTP security header configuration
@@ -87,17 +87,19 @@ cd backend
 ```
 
 ### 2. Frontend (React + Vite)
-Create `frontend/.env.local`:
-- **Connected to local backend:** `VITE_API_BASE_URL=http://localhost:8000` and `VITE_USE_MOCK_API=false`
-- **Standalone frontend mock mode:** `VITE_USE_MOCK_API=true`
+Run in PowerShell connected to the local backend:
 
 ```powershell
 cd frontend
 npm install
+$env:VITE_API_BASE_URL="http://localhost:8000"
+$env:VITE_USE_MOCK_API="false"
 npm run dev
 ```
 
-Run frontend tests and production build:
+*(Or create `frontend/.env.local` with those two lines, or set `$env:VITE_USE_MOCK_API="true"` to run frontend standalone.)*
+
+Run frontend tests (`31` tests) and production build:
 ```powershell
 cd frontend
 npm run test

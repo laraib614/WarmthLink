@@ -27,3 +27,9 @@
 - **Unified App Shell & Single Footer:** Moved `<AppFooter />` exclusively into `AppShell.tsx` and removed nested `<main>` tags from individual pages to prevent duplicate footers and accessibility landmark violations.
 - **Vite Vendor Chunk Splitting:** Separated `react-vendor`, `query-forms`, `maps-vendor`, `charts-vendor`, and `cognito-vendor` bundles to improve caching on Amplify Hosting.
 - **Backend Nominatim Proxy:** Proxies geocoding via FastAPI with `User-Agent: WarmthLink/1.0`, 1 req/sec throttle, and caching to comply with OSM Nominatim policy.
+
+## 4. Product Design & UX Decisions
+- **Alpine Twilight Palette (`#0F223D` / `#EDF3F8` / `#C43E3E` / `#E09F3E`):** Upgraded from the initial pale warm-cream palette to a crisp, high-contrast winter palette with Midnight Winter Blue navigation, Glacier Ice workspace canvas, Winter Cranberry primary actions, and Frosted Amber highlights.
+- **Editorial, De-Boxed UI Hierarchy:** Replaced pill/tag badge clouds, boxed filter containers, and repetitive card grids with clean typography, colored status dots, borderless metric strips, divided lists, and underline tabs—reserving rounded filled buttons strictly for primary actions and using borderless arrow links for secondary navigation.
+- **Visitor-Focused Home Page:** Moved internal Recharts analytics off the public homepage (into the Coordinator Desk `/admin`) and led `/` with an editorial winter community photograph, live actionable neighbor requests, and clear role pathways.
+- **Plain Human Language:** Removed cloud/auth implementation jargon (`JWT`, `S3`, `Cognito`, `presigned URLs`, `assignedVolunteerId`) and repetitive disclaimer pills from user-facing pages so everyday neighbors can focus cleanly on their task.
