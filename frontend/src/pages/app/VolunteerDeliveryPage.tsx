@@ -5,7 +5,6 @@ import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
@@ -100,13 +99,10 @@ export function VolunteerDeliveryPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.items.map((needed) => (
-                        <Badge key={needed} variant="secondary">
-                          {needed}
-                        </Badge>
-                      ))}
-                    </div>
+                    <p className="text-xs leading-relaxed text-navy">
+                      <span className="font-semibold text-slate">Items: </span>
+                      {item.items.join(", ")}
+                    </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <Button asChild variant="outline" size="sm">
                         <Link to={`/requests/${item.id}`}>See Delivery Address</Link>

@@ -136,17 +136,13 @@ export function HowItWorksPage() {
               Every request moves transparently through four clear stages.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-8 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-4">
             {LIFECYCLE.map((stage) => (
-              <Card key={stage.status} className="border-border bg-card">
-                <CardHeader className="space-y-3 pb-3">
-                  <StatusBadge status={stage.status} className="self-start" />
-                  <CardTitle className="text-base text-navy">{stage.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-relaxed text-slate">{stage.description}</p>
-                </CardContent>
-              </Card>
+              <div key={stage.status} className="space-y-2.5">
+                <StatusBadge status={stage.status} />
+                <h3 className="font-heading text-base font-bold text-navy">{stage.title}</h3>
+                <p className="text-sm leading-relaxed text-slate">{stage.description}</p>
+              </div>
             ))}
           </div>
         </section>

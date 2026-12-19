@@ -1,5 +1,4 @@
 import { AlertCircle, AlertTriangle, Info } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { UrgencyLevel } from "@/types/warmthlink";
 
@@ -15,25 +14,10 @@ export const URGENCY_OPTIONS: { value: UrgencyLevel; label: string }[] = [
   { value: "low", label: "Low" },
 ];
 
-const URGENCY_CONFIG: Record<
-  UrgencyLevel,
-  {
-    icon: typeof Info;
-    variant: "danger" | "warning" | "muted";
-  }
-> = {
-  high: {
-    icon: AlertTriangle,
-    variant: "danger",
-  },
-  medium: {
-    icon: AlertCircle,
-    variant: "warning",
-  },
-  low: {
-    icon: Info,
-    variant: "muted",
-  },
+const URGENCY_STYLES: Record<UrgencyLevel, { icon: typeof Info; text: string }> = {
+  high: { icon: AlertTriangle, text: "text-danger" },
+  medium: { icon: AlertCircle, text: "text-warning" },
+  low: { icon: Info, text: "text-slate" },
 };
 
 export interface UrgencyBadgeProps {
@@ -42,19 +26,22 @@ export interface UrgencyBadgeProps {
 }
 
 export function UrgencyBadge({ urgency, className }: UrgencyBadgeProps) {
-  const config = URGENCY_CONFIG[urgency];
-  const Icon = config.icon;
+  const style = URGENCY_STYLES[urgency];
+  const Icon = style.icon;
   const label = URGENCY_LABELS[urgency];
 
   return (
-    <Badge
-      variant={config.variant}
+    <span
       title="Suggested priority — reviewed by a local coordinator."
       aria-label={`${label} Priority`}
-      className={cn("gap-1 whitespace-nowrap font-medium", className)}
+      className={cn(
+        "inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap",
+        style.text,
+        className
+      )}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label} Priority</span>
-    </Badge>
+    </span>
   );
 }

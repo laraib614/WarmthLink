@@ -13,7 +13,7 @@ import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { RequestCard } from "@/components/shared/RequestCard";
 import { RequestDetailModal } from "@/components/shared/RequestDetailModal";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import { useRequests } from "@/hooks/useRequests";
 import type { PublicAidRequest } from "@/types/warmthlink";
@@ -206,34 +206,29 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-10 md:grid-cols-3">
             {WAYS_TO_HELP.map((item) => {
               const Icon = item.icon;
               return (
-                <Card
-                  key={item.title}
-                  className="flex flex-col justify-between border-border bg-cream/40"
-                >
-                  <CardHeader className="space-y-3">
+                <div key={item.title} className="flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.iconBg}`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${item.iconBg}`}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <CardTitle className="text-lg text-navy">{item.title}</CardTitle>
-                    <CardDescription className="text-sm leading-relaxed text-slate">
-                      {item.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <Button asChild variant="outline" className="w-full justify-between bg-card">
+                    <h3 className="font-heading text-lg font-bold text-navy">{item.title}</h3>
+                    <p className="text-sm leading-relaxed text-slate">{item.description}</p>
+                  </div>
+                  <div>
+                    <Button asChild variant="outline" size="sm">
                       <Link to={item.to}>
                         <span>{item.cta}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </Button>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               );
             })}
           </div>

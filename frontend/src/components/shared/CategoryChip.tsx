@@ -48,11 +48,11 @@ export function CategoryChip({ category, className }: CategoryChipProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-border bg-peach/70 px-2.5 py-0.5 text-xs font-medium text-navy whitespace-nowrap",
+        "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-coral whitespace-nowrap",
         className
       )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0 text-coral" aria-hidden="true" />
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );

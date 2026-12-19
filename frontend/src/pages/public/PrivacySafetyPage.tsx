@@ -153,23 +153,17 @@ export function PrivacySafetyPage() {
         </section>
 
         {/* Detailed Commitments */}
-        <section className="space-y-5">
+        <section className="space-y-6">
           <h2 className="font-heading text-2xl font-bold text-navy">Our Safety Promises</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-8 gap-y-8 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-3">
             {COMMITMENTS.map((item) => {
               const Icon = item.icon;
               return (
-                <Card key={item.title} className="border-border bg-card">
-                  <CardHeader className="space-y-3 pb-2">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-peach text-coral">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <CardTitle className="text-base text-navy">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm leading-relaxed text-slate">{item.description}</p>
-                  </CardContent>
-                </Card>
+                <div key={item.title} className="space-y-2.5">
+                  <Icon className="h-5 w-5 text-coral" aria-hidden="true" />
+                  <h3 className="font-heading text-base font-bold text-navy">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate">{item.description}</p>
+                </div>
               );
             })}
           </div>

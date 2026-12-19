@@ -18,7 +18,6 @@ import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -141,13 +140,11 @@ export function RequestDetailPage() {
 
           <div className="space-y-2">
             <h4 className="font-heading text-sm font-semibold text-navy">Items Needed</h4>
-            <div className="flex flex-wrap gap-2">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
               {request.items.map((item) => (
-                <Badge key={item} variant="secondary">
-                  {item}
-                </Badge>
+                <li key={item}>{item}</li>
               ))}
-            </div>
+            </ul>
           </div>
 
           <Separator />

@@ -1,5 +1,3 @@
-import { CheckCircle2, Clock, ShieldCheck, Truck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RequestStatus } from "@/types/warmthlink";
 
@@ -11,10 +9,10 @@ export const STATUS_LABELS: Record<RequestStatus, string> = {
 };
 
 export const STATUS_DESCRIPTIONS: Record<RequestStatus, string> = {
-  pending: "Awaiting human review by a coordinator",
-  verified: "Reviewed and verified for community support",
-  assigned: "Assigned to a verified volunteer for delivery",
-  delivered: "Aid delivered and confirmed",
+  pending: "Awaiting review by a coordinator",
+  verified: "Verified for community support",
+  assigned: "Assigned to a volunteer for delivery",
+  delivered: "Delivered and confirmed",
 };
 
 export const STATUS_OPTIONS: { value: RequestStatus; label: string }[] = [
@@ -24,32 +22,11 @@ export const STATUS_OPTIONS: { value: RequestStatus; label: string }[] = [
   { value: "delivered", label: STATUS_LABELS.delivered },
 ];
 
-const STATUS_CONFIG: Record<
-  RequestStatus,
-  {
-    icon: typeof Clock;
-    variant: "warning" | "success" | "secondary" | "outline";
-    className?: string;
-  }
-> = {
-  pending: {
-    icon: Clock,
-    variant: "warning",
-  },
-  verified: {
-    icon: ShieldCheck,
-    variant: "outline",
-    className: "border-navy/20 bg-mist text-navy",
-  },
-  assigned: {
-    icon: Truck,
-    variant: "secondary",
-    className: "border-amber/40 bg-peach text-navy",
-  },
-  delivered: {
-    icon: CheckCircle2,
-    variant: "success",
-  },
+const STATUS_STYLES: Record<RequestStatus, { dot: string; text: string }> = {
+  pending: { dot: "bg-warning", text: "text-warning" },
+  verified: { dot: "bg-navy", text: "text-navy" },
+  assigned: { dot: "bg-coral", text: "text-coral" },
+  delivered: { dot: "bg-success", text: "text-success" },
 };
 
 export interface StatusBadgeProps {
@@ -58,19 +35,21 @@ export interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const config = STATUS_CONFIG[status];
-  const Icon = config.icon;
+  const style = STATUS_STYLES[status];
   const label = STATUS_LABELS[status];
 
   return (
-    <Badge
-      variant={config.variant}
+    <span
       title={STATUS_DESCRIPTIONS[status]}
       aria-label={`Status: ${label}`}
-      className={cn("gap-1 whitespace-nowrap font-medium", config.className, className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap",
+        style.text,
+        className
+      )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className={cn("h-2 w-2 rounded-full", style.dot)} aria-hidden="true" />
       <span>{label}</span>
-    </Badge>
+    </span>
   );
 }

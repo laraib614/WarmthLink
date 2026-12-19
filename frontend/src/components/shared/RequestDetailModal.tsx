@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Calendar, HeartHandshake, MapPin, Tag } from "lucide-react";
+import { Calendar, HeartHandshake, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -82,15 +82,9 @@ export function RequestDetailModal({
                   Requested Items ({request.items.length})
                 </h4>
                 {request.items.length > 0 ? (
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-navy">
                     {request.items.map((item, idx) => (
-                      <li
-                        key={`${request.id}-detail-item-${idx}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-cream px-2.5 py-1 text-xs font-medium text-navy"
-                      >
-                        <Tag className="h-3 w-3 shrink-0 text-amber" aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
+                      <li key={`${request.id}-detail-item-${idx}`}>{item}</li>
                     ))}
                   </ul>
                 ) : (
