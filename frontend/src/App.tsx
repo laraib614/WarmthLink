@@ -4,6 +4,7 @@ import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AdminTriagePage } from "@/pages/app/AdminTriagePage";
 import { BrowseRequestsPage } from "@/pages/app/BrowseRequestsPage";
 import { CommunityMapPage } from "@/pages/app/CommunityMapPage";
+import { DashboardPage } from "@/pages/app/DashboardPage";
 import { LoginPage } from "@/pages/app/LoginPage";
 import { NewRequestPage } from "@/pages/app/NewRequestPage";
 import { RequestDetailPage } from "@/pages/app/RequestDetailPage";
@@ -24,6 +25,14 @@ export function App() {
           <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/privacy" element={<PrivacySafetyPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/requests/new"
             element={

@@ -1,44 +1,79 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Flame, LogIn, LogOut, Menu, X } from "lucide-react";
+import {
+  ClipboardCheck,
+  Flame,
+  HandHeart,
+  HeartHandshake,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Map as MapIcon,
+  Menu,
+  Truck,
+  X,
+} from "lucide-react";
 import { AppFooter } from "@/components/shared/AppFooter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import type { UserRole } from "@/types/warmthlink";
 
-interface NavItem {
+const ROLE_LABELS: Record<UserRole, string> = {
+  requester: "Community Member",
+  donor: "Donor",
+  volunteer: "Volunteer Driver",
+  admin: "Coordinator",
+};
+
+interface PublicNavItem {
   to: string;
   label: string;
-  visible: boolean;
   end?: boolean;
 }
+
+interface WorkspaceTab {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  visible: boolean;
+}
+
+const PUBLIC_NAV: PublicNavItem[] = [
+  { to: "/", label: "Home", end: true },
+  { to: "/browse", label: "Community Needs" },
+  { to: "/map", label: "Area Map" },
+  { to: "/how-it-works", label: "How It Works" },
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, hasRole, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems: NavItem[] = [
-    { to: "/", label: "Home", visible: true, end: true },
-    { to: "/browse", label: "Browse Aid", visible: true },
-    { to: "/map", label: "Area Map", visible: true },
-    { to: "/how-it-works", label: "How It Works", visible: true },
+  const workspaceTabs: WorkspaceTab[] = [
+    { to: "/dashboard", label: "My Dashboard", icon: LayoutDashboard, visible: true },
+    { to: "/browse", label: "Browse Needs", icon: HeartHandshake, visible: true },
+    { to: "/map", label: "Area Map", icon: MapIcon, visible: true },
     {
       to: "/requests/new",
-      label: "Request Aid",
-      visible: !isAuthenticated || hasRole(["requester", "admin"]),
+      label: "Ask for Help",
+      icon: HandHeart,
+      visible: hasRole(["requester", "admin"]),
     },
     {
       to: "/volunteer",
-      label: "Volunteer Queue",
+      label: "My Deliveries",
+      icon: Truck,
       visible: hasRole(["volunteer", "admin"]),
     },
     {
       to: "/admin",
-      label: "NGO Triage",
+      label: "Coordinator Desk",
+      icon: ClipboardCheck,
       visible: hasRole(["admin"]),
     },
-  ].filter((item) => item.visible);
+  ].filter((tab) => tab.visible);
 
   function handleSignOut() {
     signOut();
@@ -48,20 +83,21 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {/* Primary Top Bar */}
       <header className="sticky top-0 z-40 border-b border-navy/80 bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
-            to="/"
+            to={isAuthenticated ? "/dashboard" : "/"}
             className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-white"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-white">
               <Flame className="h-4 w-4" aria-hidden="true" />
             </span>
-            WarmthLink
+            <span>WarmthLink</span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-            {navItems.map((item) => (
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+            {PUBLIC_NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -79,13 +115,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-3 md:flex">
             {isAuthenticated && user ? (
               <>
                 <div className="text-right">
                   <div className="text-xs font-medium text-white">{user.name}</div>
-                  <Badge className="border-amber/30 bg-amber/20 text-[10px] capitalize text-amber">
-                    {user.primaryRole}
+                  <Badge className="border-amber/30 bg-amber/20 text-[10px] text-amber">
+                    {ROLE_LABELS[user.primaryRole]}
                   </Badge>
                 </div>
                 <Button
@@ -113,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-white hover:bg-white/10 hover:text-white lg:hidden"
+            className="text-white hover:bg-white/10 hover:text-white md:hidden"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -122,10 +158,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
         </div>
 
+        {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="border-t border-white/10 bg-navy px-4 pb-4 pt-2 lg:hidden">
+          <div className="border-t border-white/10 bg-navy px-4 pb-4 pt-2 md:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {navItems.map((item) => (
+              {(isAuthenticated
+                ? workspaceTabs.map((t) => ({ to: t.to, label: t.label, end: false }))
+                : PUBLIC_NAV
+              ).map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -145,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {isAuthenticated && user ? (
                 <div className="flex items-center justify-between">
                   <div className="text-xs text-white/90">
-                    {user.name} ({user.primaryRole})
+                    {user.name} · {ROLE_LABELS[user.primaryRole]}
                   </div>
                   <Button
                     type="button"
@@ -166,6 +206,38 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
       </header>
+
+      {/* Signed-In Workspace Sub-Navigation Bar (Clear visual separation from public site nav) */}
+      {isAuthenticated && user && (
+        <div className="border-b border-border bg-card shadow-2xs">
+          <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+            <span className="mr-2 hidden shrink-0 text-xs font-semibold uppercase tracking-wide text-slate sm:inline">
+              Workspace:
+            </span>
+            <nav className="flex items-center gap-1" aria-label="Workspace navigation">
+              {workspaceTabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <NavLink
+                    key={tab.to}
+                    to={tab.to}
+                    className={({ isActive }) =>
+                      `inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-peach text-coral font-semibold"
+                          : "text-navy hover:bg-cream hover:text-coral"
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">{children}</main>
 
