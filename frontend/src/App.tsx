@@ -1,42 +1,49 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-function StarterShell() {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="font-heading text-xl font-bold tracking-tight">WarmthLink</span>
-          <span className="rounded-full bg-amber/20 px-3 py-1 text-xs font-medium text-amber">
-            Festive Warmth Starter
-          </span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-4xl px-4 py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>WarmthLink Frontend Foundation Ready</CardTitle>
-            <CardDescription>
-              Tailwind v4, Festive Warmth theme tokens, shadcn/ui primitives, TypeScript contracts,
-              and stubbed TanStack Query hooks are configured on main.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Team members can now branch off <code>main</code> and build independently without
-            package or theme conflicts.
-          </CardContent>
-        </Card>
-      </main>
-    </div>
-  );
-}
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AppShell } from "@/components/layout/AppShell";
+import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { AdminTriagePage } from "@/pages/app/AdminTriagePage";
+import { CommunityMapPage } from "@/pages/app/CommunityMapPage";
+import { LoginPage } from "@/pages/app/LoginPage";
+import { NewRequestPage } from "@/pages/app/NewRequestPage";
+import { RequestDetailPage } from "@/pages/app/RequestDetailPage";
+import { VolunteerDeliveryPage } from "@/pages/app/VolunteerDeliveryPage";
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<StarterShell />} />
-      </Routes>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<Navigate to="/browse" replace />} />
+          <Route path="/browse" element={<CommunityMapPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/requests/new"
+            element={
+              <ProtectedRoute allowedRoles={["requester", "admin"]}>
+                <NewRequestPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/requests/:id" element={<RequestDetailPage />} />
+          <Route
+            path="/volunteer"
+            element={
+              <ProtectedRoute allowedRoles={["volunteer", "admin"]}>
+                <VolunteerDeliveryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminTriagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/browse" replace />} />
+        </Routes>
+      </AppShell>
     </BrowserRouter>
   );
 }
