@@ -1,61 +1,83 @@
 # WarmthLink — System Design
 
-> Living architecture and design reference for the WarmthLink MVP.
+> Synchronized architecture, data model, API routes, frontend route map, and visual design reference.
 
-## 1. High-Level Architecture
+## 1. High-Level Serverless Architecture
 
 ```text
 [User Browser (Mobile / Tablet / Desktop)]
        │
-       ├──► AWS Amplify Hosting (React 19 + Vite SPA)
+       ├──► AWS Amplify Hosting (React 19 + Vite SPA + Security Headers)
        │
-       ├──► Amazon Cognito User Pool (Auth + Groups: requester, donor, volunteer, admin)
+       ├──► Amazon Cognito User Pool (Groups: requester, donor, volunteer, admin)
        │
-       ├──► Amazon S3 (Private Bucket — Direct PUT via 60s Presigned URL)
+       ├──► Amazon S3 (Private Bucket — Direct PUT via 60s Presigned URL, 7-day expiry)
        │
-       └──► Amazon API Gateway (HTTP API v2 + CORS + Stage Throttling)
+       └──► Amazon API Gateway (HTTP API v2 + CORS + Stage Throttling 20/40)
                   │
-                  ▼  [Cognito JWT Authorizer]
-            AWS Lambda (Python 3.12, arm64, FastAPI + Mangum)
+                  ├──► Public Routes (/health, GET /requests, GET /requests/{id}, GET /stats)
                   │
-                  ├──► Amazon DynamoDB (Users / AidRequests / Pledges, ≤ 25 RCU/WCU)
-                  ├──► AWS SSM Parameter Store (Standard SecureString: GROQ_API_KEY)
-                  ├──► Groq API (Advisory parsing, summaries, translation; 12s timeout)
-                  ├──► OpenStreetMap Nominatim (Server-side geocode proxy + cache)
-                  └──► Amazon CloudWatch Logs (7-day retention, PII-scrubbed JSON)
+                  └──► Protected Routes [Cognito JWT Authorizer]
+                                │
+                                ▼
+                  AWS Lambda (Python 3.12, arm64, FastAPI + Mangum)
+                                │
+                                ├──► Amazon DynamoDB (3 Provisioned Tables: 18 RCU / 18 WCU total)
+                                ├──► AWS SSM Parameter Store (SecureString: GROQ_API_KEY + kms:Decrypt via ssm)
+                                ├──► Groq API (Advisory parsing & translation; 12s timeout + fallback)
+                                ├──► OpenStreetMap Nominatim (Proxy + User-Agent + 1 req/s + cache)
+                                └──► Amazon CloudWatch Logs (7-day retention, PII-scrubbed JSON)
 ```
 
-## 2. Core Data & Privacy Flows
+## 2. DynamoDB Capacity Budget (18 RCU / 18 WCU ≤ 25 Always Free)
 
-1. **Aid Request Creation (Requester):**
-   - Optional: User types natural-language description → `POST /api/ai/parse` returns structured fields (`advisory: true`) for user review/editing.
-   - Location: User enters neighborhood or picks a point on the Leaflet map (`POST /api/geocode` if searching).
-   - Optional Attachment: Frontend calls `POST /api/uploads/presign` → uploads directly to private S3.
-   - Submit: `POST /api/requests` stores the record in DynamoDB with both `approxLat`/`approxLng` (rounded) and `exactAddress` (private).
+| Table / GSI | Key Schema | Provisioned Capacity | Purpose |
+| :--- | :--- | :--- | :--- |
+| `warmthlink-aid-requests-{env}` | PK: `id` | `5 RCU / 5 WCU` | Aid requests (public + private delivery fields) |
+| ↳ `StatusCreatedAtIndex` (GSI) | PK: `status`, SK: `createdAt` | `3 RCU / 3 WCU` | Queue filtering by status |
+| ↳ `CategoryCreatedAtIndex` (GSI) | PK: `category`, SK: `createdAt` | `3 RCU / 3 WCU` | Filtering by category |
+| `warmthlink-pledges-{env}` | PK: `id` | `3 RCU / 3 WCU` | Donor item pledges |
+| ↳ `RequestIdIndex` (GSI) | PK: `requestId` | `2 RCU / 2 WCU` | Lookup pledges per request |
+| `warmthlink-rate-limits-{env}` | PK: `pk` (+ TTL `ttl`) | `2 RCU / 2 WCU` | Daily per-user AI rate limit counter |
+| **Total** | | **`18 RCU / 18 WCU`** | **Strictly inside Always Free `25/25`** |
 
-2. **Public & Donor Browsing:**
-   - `GET /api/requests` returns **only** `PublicAidRequest` fields (`approxLat`, `approxLng`, `neighborhood`, `category`, `status`, `urgencyAdvisory`).
-   - React Leaflet renders an approximate radius `<Circle>` (~500m–1km) rather than an exact home pin.
+## 3. Backend API Routes
 
-3. **Volunteer Assignment & Delivery:**
-   - Admin/NGO verifies the request and assigns a volunteer (`PATCH /api/requests/{id}/status`).
-   - When the assigned volunteer opens `GET /api/requests/{id}`, FastAPI verifies `current_user.sub == assignedVolunteerId` and includes `deliveryDetails` (`exactAddress`, `contactNotes`).
+| Method & Path | Auth | Purpose |
+| :--- | :--- | :--- |
+| `GET /api/health` | Public | Liveness check |
+| `GET /api/requests` | Public | List public requests (approximate coordinates only) |
+| `GET /api/requests/{id}` | Public | Public detail view (`deliveryDetails` always redacted for anon) |
+| `GET /api/requests/{id}/authorized` | JWT | Authorized detail view (`deliveryDetails` only for assigned volunteer, requester, or admin) |
+| `POST /api/requests` | JWT (`requester`, `admin`) | Create request (rounds coordinates, starts as `pending`) |
+| `PATCH /api/requests/{id}/status` | JWT (`admin`, assigned `volunteer`) | Verify, assign volunteer (admin only), or mark delivered |
+| `POST /api/requests/{id}/pledge` | JWT (`donor`) | Record a donor pledge |
+| `GET /api/stats` | Public | Real aggregated counts by category and status |
+| `POST /api/uploads/presign` | JWT | Issue 60s S3 PUT presigned URL (JPG/PNG/WebP/PDF, ≤ 5 MB) |
+| `POST /api/ai/parse` | JWT (Rate-limited) | Advisory structured extraction from natural language |
+| `POST /api/ai/translate` | JWT (Rate-limited) | Advisory text translation |
+| `POST /api/geocode` | JWT | Throttled/cached Nominatim proxy returning rounded coordinates |
 
-## 3. Visual Design System — "Festive Warmth"
+## 4. Frontend Route Map (`AppShell` + Global `AppFooter`)
 
-- **Primary Palette:**
-  - Warm Cream `#FFF8F0` (workspace background)
-  - Deep Navy `#243B55` (navigation & headings)
-  - Coral `#D76B50` (primary actions)
-  - Amber `#E8AD65` (warm highlights)
-- **Supporting Palette:** White `#FFFFFF`, Soft Peach `#F8E8DC`, Mist Blue `#EAF0F5`, Slate `#667788`
-- **Semantic Palette:** Success `#2F7D62`, Warning `#A9671F`, Danger `#B94C4C`
-- **Typography:** `Manrope` (600–700) for headings; `Inter` (400 / 600) for body & buttons.
-- **UI Foundation:** Tailwind CSS v4 + `shadcn/ui` primitives in `frontend/src/components/ui/`.
+| Route | Component | Access |
+| :--- | :--- | :--- |
+| `/` | `LandingPage` | Public |
+| `/browse` | `BrowseRequestsPage` (filters, cards, optional `PrivacyAreaMap`, optional `CategorySummaryChart`, modals) | Public |
+| `/map` | `CommunityMapPage` | Public |
+| `/how-it-works` | `HowItWorksPage` | Public |
+| `/privacy` | `PrivacySafetyPage` | Public |
+| `/login` | `LoginPage` (Cognito SRP sign-in/up/confirm, dev-only role switcher when unset) | Public |
+| `/requests/new` | `NewRequestPage` (separate private address card + `AidRequestForm` + AI/map/S3 slots) | `requester`, `admin` |
+| `/requests/:id` | `RequestDetailPage` (map, badges, `PledgeFormModal`, explicit click-to-reveal private address) | Public (private block authorized-only) |
+| `/volunteer` | `VolunteerDeliveryPage` | `volunteer`, `admin` |
+| `/admin` | `AdminTriagePage` (KPIs, `CategorySummaryChart`, verify & assign queue) | `admin` |
+| `*` | `NotFoundPage` | Public |
 
-## 4. Repository Structure & Ownership
+## 5. Visual Design System — "Festive Warmth"
 
-- `infra/` — AWS SAM template & deployment config (Member 1)
-- `backend/` — FastAPI app, auth/RBAC, DynamoDB, S3, Groq AI, Nominatim proxy (Member 1)
-- `frontend/src/lib/`, `context/`, `hooks/`, `types/`, `components/ui/`, `components/map/`, `components/uploads/`, `pages/app/` (Member 2 — `laraib`)
-- `frontend/src/components/shared/`, `components/forms/`, `pages/public/`, `pages/app/BrowseRequestsPage.tsx` (Member 3)
+- **Primary:** Warm Cream `#FFF8F0`, Deep Navy `#243B55`, Coral `#D76B50`, Amber `#E8AD65`
+- **Supporting:** White `#FFFFFF`, Soft Peach `#F8E8DC`, Mist Blue `#EAF0F5`, Slate `#667788`
+- **Semantic:** Success `#2F7D62`, Warning `#A9671F`, Danger `#B94C4C`
+- **Typography:** `Manrope` (600–700) headings; `Inter` (400 / 600) body and buttons.
+- **UI Primitives:** Tailwind CSS v4 + `shadcn/ui` components in `frontend/src/components/ui/`.

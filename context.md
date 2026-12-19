@@ -1,29 +1,40 @@
 # WarmthLink — Project Context
 
-> Living document maintained by the team as work progresses.
+> Living document tracking project goals, team roster, non-negotiable guardrails, and current status.
 
 ## 1. Project Overview
-- **Goal:** Build a secure, working, presentable MVP for an AWS Hackathon that connects people requesting urgent community aid with donors, volunteers, and NGOs.
-- **Team Size:** 3 developers (2 experienced, 1 beginner focused on frontend UI/forms/pages).
-- **Budget Constraint (Highest Priority):** **$0 / AWS Free Tier & student credits only.** No unexpected AWS bills.
+- **Goal:** Deliver a secure, accessible, privacy-first community aid coordination MVP for an AWS Hackathon.
+- **Budget Constraint (Highest Priority):** **$0 / AWS Free Tier & student credits only.** Avoid all always-on paid infrastructure (no NAT Gateways, ALB, WAF, Secrets Manager, custom KMS keys, or Cognito Advanced Security).
+- **Visual Direction:** **Festive Warmth** (Warm Cream `#FFF8F0`, Deep Navy `#243B55`, Coral `#D76B50`, Amber `#E8AD65`, `Manrope` + `Inter`, `shadcn/ui`).
 
-## 2. User Roles
-1. **Requester:** Submits aid requests (with optional AI-assisted parsing and private attachment uploads) and tracks status.
-2. **Donor:** Browses verified public requests (with approximate map areas) and pledges items/support.
-3. **Volunteer:** Views assigned deliveries and accesses exact delivery addresses **only** for requests assigned to them.
-4. **Admin / NGO:** Verifies incoming requests, reviews advisory AI urgency/summaries, assigns volunteers, and monitors real aggregated request stats.
+## 2. Team Roster & Branch Ownership
+| Member | Branch | Responsibility |
+| :--- | :--- | :--- |
+| **Nadeem** | `nadeem` | AWS SAM infrastructure, security policies, FastAPI backend, DynamoDB, S3 presign, Groq AI service, Nominatim geocode proxy, seed script, `pytest` suite |
+| **Laraib** | `laraib` | Frontend architecture, `apiClient`, Cognito Auth & RBAC route guards, TanStack Query/AI/geocode/upload hooks, privacy-safe Leaflet map & pin picker, S3 upload widget, app pages, Amplify config, integration lead |
+| **Huzaifa** | `huzaifa` | Shared UI components (`StatusBadge`, `UrgencyBadge`, `CategoryChip`, `RequestCard`, `RequestFilters`, `RequestDetailModal`, `CategorySummaryChart`, `LoadingSkeleton`, `EmptyState`, `ErrorBanner`, `AppFooter`), RHF+Zod forms (`AidRequestForm`, `PledgeFormModal`), `BrowseRequestsPage`, public pages |
 
-## 3. Non-Negotiable Rules & Guardrails
-- **Location Privacy:** Exact street addresses and contact notes are never exposed on public endpoints or public maps.
-- **Advisory AI Only:** Groq LLM outputs (categorization, urgency, summary, translation) are strictly advisory (`advisory: true`). AI never autonomously approves, rejects, or allocates aid.
-- **No Fake Data:** No hardcoded fake statistics or placeholder buttons presented as finished features.
-- **Conflict-Free Collaboration:**
-  - `main` is the shared integration branch.
-  - Each member works on their own name-based branch (`<member1-name>`, `laraib`, `<member3-name>`) with strict folder ownership.
+## 3. User Roles
+1. **Requester (`requester`):** Submits aid requests with optional advisory AI parsing, approximate map area selection, private delivery address, and optional private file upload.
+2. **Donor (`donor`):** Browses open requests with approximate neighborhood areas and pledges matching items.
+3. **Volunteer (`volunteer`):** Views assigned deliveries and unlocks exact delivery addresses **only** for requests assigned to them.
+4. **Admin / NGO (`admin`):** Reviews incoming requests, verifies need, assigns vetted volunteers, and monitors real aggregated request statistics.
 
-## 4. Current Project Status
-- [x] Architecture, security, $0 budget plan, and team division finalized.
-- [x] `main` bootstrapped with `frontend/` starter (Vite + React 19 + Tailwind v4 + `shadcn/ui` + Festive Warmth theme + TypeScript contracts + stubbed hooks).
-- [ ] Member 1: AWS SAM infra + FastAPI backend + Groq/Nominatim services.
-- [ ] Member 2 (`laraib`): Auth context, Leaflet map, S3 upload, app pages, Amplify deploy.
-- [ ] Member 3: Shared UI components, RHF+Zod forms, Recharts summary, public pages.
+## 4. Non-Negotiable Guardrails
+- **Location Privacy:** Exact addresses and contact notes are never exposed publicly or plotted on public maps.
+- **Advisory AI Only:** LLM outputs (`title`, `category`, `items`, `urgencyAdvisory`, `summary`, translations) are strictly advisory (`advisory: true`). Humans review and decide every action.
+- **Server-Side Authorization:** Cognito Groups (`requester`, `donor`, `volunteer`, `admin`) and API Gateway JWT Authorizer protect all mutating and sensitive routes.
+- **No Fake Data:** Charts and KPI counters reflect real stored records (or explicit empty states).
+
+## 5. Project Status & Milestones
+- [x] Architecture, security, `$0` AWS Free Tier plan, and team division finalized.
+- [x] `main` bootstrapped with frontend starter, Festive Warmth theme, types, and root docs.
+- [x] Member 1 (`nadeem`) implemented AWS SAM template, FastAPI backend, Groq/Nominatim services, seed script, and `pytest` tests.
+- [x] Member 2 (`laraib`) implemented secure `apiClient`, Cognito v10 auth/RBAC guards, TanStack Query hooks, privacy-safe Leaflet map, S3 upload widget, intake/detail/volunteer/admin pages, and `amplify.yml`.
+- [x] Member 3 (`huzaifa`) implemented shared UI components, RHF+Zod forms, real-data Recharts chart, `BrowseRequestsPage`, and public pages.
+- [x] All three branches merged cleanly into `main` with zero conflicts (`7afebd5`).
+- [x] Contract gaps resolved: `GET /api/requests/{id}/authorized`, `kms:Decrypt` via `kms:ViaService` for SSM, `InMemoryRepository` for zero-AWS local runs, `filename` & `languageHint` aligned, local dev header forwarding (`3e4eabb`).
+- [x] Full frontend integration completed (`AppShell` single footer, 11 routes, `AidRequestForm`, `PledgeFormModal`, `CategorySummaryChart`, badges, and states) (`d481965`).
+- [x] Verified: Backend `pytest` (`9/9` passed), Frontend `vitest` (`28/28` passed), `tsc -b && vite build` green.
+- [ ] Local end-to-end verification and approval by team lead.
+- [ ] AWS service provisioning, SAM deployment, and Amplify hosting live rollout.

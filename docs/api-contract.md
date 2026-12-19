@@ -2,8 +2,8 @@
 
 Base path: `/api`
 Authentication: Amazon Cognito JWT (`Authorization: Bearer <id_or_access_token>`).
-In production, API Gateway HTTP API (v2) validates the JWT via its built-in Cognito JWT Authorizer and forwards claims to Lambda in `requestContext.authorizer.jwt.claims`.
-In local development (`ENV=local`), `core/auth.py` supports a local header/mock fallback (`X-Dev-User-Id`, `X-Dev-User-Groups`) strictly gated by `ENV=local`.
+- In production, API Gateway HTTP API (v2) validates the JWT via its built-in **Cognito JWT Authorizer** and forwards verified claims to Lambda in `requestContext.authorizer.jwt.claims`.
+- In local development (`ENV=local`), `backend/app/core/auth.py` supports header fallback (`X-Dev-User-Id`, `X-Dev-User-Groups`), strictly disabled outside `ENV=local`.
 
 ---
 
@@ -26,12 +26,12 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   "urgencyAdvisory": "low | medium | high",
   "advisory": true,
   "neighborhood": "string",
-  "approxLat": 43.653,
-  "approxLng": -79.383,
+  "approxLat": 40.76,
+  "approxLng": -73.99,
   "createdAt": "2026-12-19T12:00:00Z"
 }
 ```
-> **Privacy Rule:** `exactAddress` and `contactNotes` are NEVER included in `PublicAidRequest`. Coordinates are rounded/jittered (~500m–1km).
+> **Privacy Rule:** `exactAddress` and `contactNotes` are never included in `PublicAidRequest`. Coordinates are rounded to 2 decimal places (`~700m–1.1km` precision).
 
 ### `AidRequestDetail` (extends `PublicAidRequest`)
 ```json
@@ -45,8 +45,8 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   "urgencyAdvisory": "low | medium | high",
   "advisory": true,
   "neighborhood": "string",
-  "approxLat": 43.653,
-  "approxLng": -79.383,
+  "approxLat": 40.76,
+  "approxLng": -73.99,
   "createdAt": "2026-12-19T12:00:00Z",
   "assignedVolunteerId": "string (optional)",
   "deliveryDetails": {
@@ -55,7 +55,7 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   }
 }
 ```
-> **Privacy Rule:** `deliveryDetails` is returned **ONLY** when `current_user.sub == request.assignedVolunteerId`, `"admin"` is in `current_user.groups`, or `current_user.sub == request.requesterId`. Otherwise `deliveryDetails` is omitted / `null`.
+> **Privacy Rule:** `deliveryDetails` is returned **only** when `current_user.sub == request.assignedVolunteerId`, `"admin"` is in `current_user.groups`, or `current_user.sub == request.requesterId`. Otherwise `deliveryDetails` is `null`.
 
 ---
 
@@ -63,31 +63,25 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
 
 ### 1. Health Check
 - `GET /api/health` (Public)
-- **Response `200`:**
-  ```json
-  { "status": "ok" }
-  ```
+- **Response `200`:** `{ "status": "ok" }`
 
 ### 2. List Aid Requests
-- `GET /api/requests` (Public / Authenticated)
-- **Query Params:**
-  - `category` (optional: `AidCategory` or `"all"`)
-  - `status` (optional: `RequestStatus` or `"all"`)
-  - `urgency` (optional: `UrgencyLevel` or `"all"`)
-  - `search` (optional: case-insensitive substring match on `title`, `description`, `neighborhood`, `items`)
-- **Response `200`:**
-  ```json
-  {
-    "items": [ PublicAidRequest ]
-  }
-  ```
+- `GET /api/requests` (Public)
+- **Query Params:** `category`, `status`, `urgency`, `search` (optional)
+- **Response `200`:** `{ "items": [ PublicAidRequest ] }`
 
-### 3. Get Aid Request Detail
-- `GET /api/requests/{id}` (Public / Authenticated)
-- **Response `200`:** `AidRequestDetail` (with `deliveryDetails` redacted unless authorized)
+### 3. Get Aid Request Detail (Public)
+- `GET /api/requests/{id}` (Public)
+- **Response `200`:** `AidRequestDetail` (redacted when unauthenticated)
 - **Response `404`:** `{ "detail": "Aid request not found" }`
 
-### 4. Create Aid Request
+### 4. Get Aid Request Detail (Authorized)
+- `GET /api/requests/{id}/authorized` (Protected by API Gateway Cognito JWT Authorizer)
+- **Response `200`:** `AidRequestDetail` (includes `deliveryDetails` strictly for assigned volunteer, requester, or admin)
+- **Response `401`:** `{ "detail": "Authentication required" }`
+- **Response `404`:** `{ "detail": "Aid request not found" }`
+
+### 5. Create Aid Request
 - `POST /api/requests` (Roles: `requester` or `admin`)
 - **Request Body:**
   ```json
@@ -99,18 +93,17 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
     "neighborhood": "string",
     "urgencyNote": "string (optional)",
     "urgencyAdvisory": "low | medium | high (optional, default medium)",
-    "approxLat": 43.653,
-    "approxLng": -79.383,
+    "approxLat": 40.76,
+    "approxLng": -73.99,
     "exactAddress": "string (optional)",
     "contactNotes": "string (optional)",
     "attachmentKey": "string (optional)"
   }
   ```
-- **Behavior:** Rounds/jitters `approxLat` and `approxLng` (~500m–1km) before storing/returning. Sets initial `status = "pending"`.
 - **Response `201`:** `AidRequestDetail`
 
-### 5. Update Request Status / Assign Volunteer
-- `PATCH /api/requests/{id}/status` (Roles: `admin`, or `volunteer` when `current_user.sub == request.assignedVolunteerId`)
+### 6. Update Request Status / Assign Volunteer
+- `PATCH /api/requests/{id}/status` (Roles: `admin`, or `volunteer` assigned to the request)
 - **Request Body:**
   ```json
   {
@@ -119,15 +112,13 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   }
   ```
 - **Response `200`:** `AidRequestDetail`
-- **Response `403`:** `{ "detail": "Forbidden" }`
-- **Response `404`:** `{ "detail": "Aid request not found" }`
+- **Response `403` / `404`**
 
-### 6. Create Pledge
-- `POST /api/requests/{id}/pledge` (Roles: `donor` or `admin`)
+### 7. Create Pledge
+- `POST /api/requests/{id}/pledge` (Role: `donor`)
 - **Request Body:**
   ```json
   {
-    "requestId": "string",
     "message": "string",
     "offeredItems": ["string"],
     "estimatedDropoffWindow": "string"
@@ -146,18 +137,18 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   }
   ```
 
-### 7. Dashboard Impact Stats
+### 8. Dashboard Impact Stats
 - `GET /api/stats` (Public)
 - **Response `200`:**
   ```json
   {
-    "byCategory": [{ "category": "winter_clothing", "count": 4 }],
-    "byStatus": [{ "status": "pending", "count": 2 }],
-    "totalRequests": 10
+    "byCategory": [{ "category": "winter_clothing", "count": 1 }],
+    "byStatus": [{ "status": "pending", "count": 1 }],
+    "totalRequests": 4
   }
   ```
 
-### 8. Presigned S3 Upload URL
+### 9. Presigned S3 Upload URL
 - `POST /api/uploads/presign` (Authenticated)
 - **Request Body:**
   ```json
@@ -167,7 +158,7 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
     "sizeBytes": 1048576
   }
   ```
-- **Validation:** `contentType` in allowed MIME types; `1 <= sizeBytes <= 5242880` (5 MB).
+- **Validation:** Allowed MIME types only; `1 <= sizeBytes <= 5242880` (5 MB).
 - **Response `200`:**
   ```json
   {
@@ -177,12 +168,12 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   }
   ```
 
-### 9. AI Parse Natural-Language Request
-- `POST /api/ai/parse` (Authenticated, DynamoDB per-user rate limit)
+### 10. AI Parse Natural-Language Request
+- `POST /api/ai/parse` (Authenticated, daily per-user DynamoDB rate limit)
 - **Request Body:**
   ```json
   {
-    "text": "Need 2 warm winter coats and blankets for family in North York, very urgent",
+    "text": "Need 2 warm winter coats and blankets in Northside, very urgent",
     "languageHint": "string (optional)"
   }
   ```
@@ -199,38 +190,12 @@ In local development (`ENV=local`), `core/auth.py` supports a local header/mock 
   }
   ```
 
-### 10. AI Translate Text
-- `POST /api/ai/translate` (Authenticated, DynamoDB per-user rate limit)
-- **Request Body:**
-  ```json
-  {
-    "text": "string",
-    "targetLanguage": "en | fr | ar | ur | es | ..."
-  }
-  ```
-- **Response `200`:**
-  ```json
-  {
-    "translatedText": "string",
-    "targetLanguage": "string",
-    "advisory": true
-  }
-  ```
+### 11. AI Translate Text
+- `POST /api/ai/translate` (Authenticated, daily per-user DynamoDB rate limit)
+- **Request Body:** `{ "text": "string", "targetLanguage": "en | fr | ar | ur | es | ..." }`
+- **Response `200`:** `{ "translatedText": "string", "targetLanguage": "string", "advisory": true }`
 
-### 11. Geocode Proxy (Nominatim)
+### 12. Geocode Proxy (Nominatim)
 - `POST /api/geocode` (Authenticated)
-- **Request Body:**
-  ```json
-  {
-    "query": "North York, Toronto"
-  }
-  ```
-- **Behavior:** Server-side Nominatim proxy with `User-Agent: WarmthLink/1.0`, max 1 req/sec throttle, and in-memory/DynamoDB cache. Returns rounded `approxLat`/`approxLng` (~500m–1km).
-- **Response `200`:**
-  ```json
-  {
-    "approxLat": 43.761,
-    "approxLng": -79.411,
-    "displayName": "North York, Toronto, Ontario, Canada"
-  }
-  ```
+- **Request Body:** `{ "query": "North York, Toronto" }`
+- **Response `200`:** `{ "approxLat": 43.76, "approxLng": -79.41, "displayName": "North York, Toronto, Ontario, Canada" }`
