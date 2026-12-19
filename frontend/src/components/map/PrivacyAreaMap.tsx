@@ -17,10 +17,10 @@ export interface PrivacyAreaMapProps {
 const DEFAULT_CENTER: [number, number] = [40.75, -73.98];
 
 function getCircleColor(request: PublicAidRequest): string {
-  if (request.status === "delivered") return "#2F7D62";
-  if (request.urgencyAdvisory === "high") return "#B94C4C";
-  if (request.urgencyAdvisory === "medium") return "#D76B50";
-  return "#E8AD65";
+  if (request.status === "delivered") return "#1E7A5B";
+  if (request.urgencyAdvisory === "high") return "#B91C1C";
+  if (request.urgencyAdvisory === "medium") return "#C43E3E";
+  return "#E09F3E";
 }
 
 export function PrivacyAreaMap({

@@ -20,7 +20,7 @@ WarmthLink is a privacy-first community aid coordination platform built for an A
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite 6, Tailwind CSS v4, `shadcn/ui` (Radix), TanStack Query v5, React Hook Form + Zod, React Leaflet (OpenStreetMap), Recharts, Lucide React, `amazon-cognito-identity-js` v10 |
+| **Frontend** | React 19, TypeScript, Vite 6, Tailwind CSS v4 (Alpine Twilight theme), `shadcn/ui` (Radix), TanStack Query v5, React Hook Form + Zod, React Leaflet (OpenStreetMap), Recharts, Lucide React, `amazon-cognito-identity-js` v10 |
 | **Backend** | Python 3.12, FastAPI, Mangum (`lifespan="off"`), Pydantic v2, `httpx`, `boto3` (runtime-provided on Lambda) |
 | **AWS Services** | AWS Amplify Hosting, Amazon API Gateway HTTP API (v2), AWS Lambda (`arm64`), Amazon Cognito User Pool (4 Groups), Amazon DynamoDB (Provisioned `18 RCU / 18 WCU`), Private Amazon S3 (60s Presigned PUT + 7-day lifecycle), AWS SSM Parameter Store (Standard `SecureString`), Amazon CloudWatch Logs (7-day retention), IAM least privilege |
 | **AI & Maps** | Groq API (12s timeout + deterministic fallback), OpenStreetMap Nominatim (server-side proxy with `User-Agent`, 1 req/sec throttle, and caching) |

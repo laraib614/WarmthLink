@@ -75,10 +75,10 @@
 | `/admin` | `AdminTriagePage` (Mist Blue Coordinator Desk, status filter tabs, verified volunteer picker, chart) | `admin` |
 | `*` | `NotFoundPage` | Public |
 
-## 5. Visual Design System — "Festive Warmth"
+## 5. Visual Design System — "Alpine Twilight"
 
-- **Primary:** Warm Cream `#FFF8F0`, Deep Navy `#243B55`, Coral `#D76B50`, Amber `#E8AD65`
-- **Supporting:** White `#FFFFFF`, Soft Peach `#F8E8DC`, Mist Blue `#EAF0F5`, Slate `#667788`
-- **Semantic:** Success `#2F7D62`, Warning `#A9671F`, Danger `#B94C4C`
+- **Primary:** Midnight Winter Blue `#0F223D` (navigation & dark banners), Glacier Ice `#EDF3F8` (workspace background), Winter Cranberry `#C43E3E` (primary actions), Frosted Amber `#E09F3E` (warm highlights)
+- **Supporting:** Pure Snow White `#FFFFFF`, Soft Frost `#E2ECF5`, Glacier Mist `#DCE7F2`, Deep Navy Ink `#10243E`, Ice Slate `#4B6078`, Border `#CBD8E6`
+- **Semantic:** Success `#1E7A5B`, Warning `#B4690E`, Danger `#B91C1C`
 - **Typography:** `Manrope` (600–700) headings; `Inter` (400 / 600) body and buttons.
 - **UI Primitives:** Tailwind CSS v4 + `shadcn/ui` components in `frontend/src/components/ui/`.

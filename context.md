@@ -5,7 +5,7 @@
 ## 1. Project Overview
 - **Goal:** Deliver a secure, accessible, privacy-first community aid coordination MVP for an AWS Hackathon.
 - **Budget Constraint (Highest Priority):** **$0 / AWS Free Tier & student credits only.** Avoid all always-on paid infrastructure (no NAT Gateways, ALB, WAF, Secrets Manager, custom KMS keys, or Cognito Advanced Security).
-- **Visual Direction:** **Festive Warmth** (Warm Cream `#FFF8F0`, Deep Navy `#243B55`, Coral `#D76B50`, Amber `#E8AD65`, `Manrope` + `Inter`, `shadcn/ui`).
+- **Visual Direction:** **Alpine Twilight** (Midnight Winter Blue `#0F223D`, Glacier Ice `#EDF3F8`, Winter Cranberry `#C43E3E`, Frosted Amber `#E09F3E`, `Manrope` + `Inter`, `shadcn/ui`).
 
 ## 2. Team Roster & Branch Ownership
 | Member | Branch | Responsibility |

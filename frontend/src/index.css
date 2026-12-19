@@ -1,40 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* Festive Warmth Brand Palette */
-  --color-cream: #FFF8F0;
-  --color-navy: #243B55;
-  --color-coral: #D76B50;
-  --color-amber: #E8AD65;
-  --color-peach: #F8E8DC;
-  --color-mist: #EAF0F5;
-  --color-slate: #667788;
+  /* Alpine Twilight Winter Palette */
+  --color-cream: #EDF3F8;
+  --color-navy: #0F223D;
+  --color-coral: #C43E3E;
+  --color-amber: #E09F3E;
+  --color-peach: #E2ECF5;
+  --color-mist: #DCE7F2;
+  --color-slate: #4B6078;
 
   /* Semantic Palette */
-  --color-success: #2F7D62;
-  --color-warning: #A9671F;
-  --color-danger: #B94C4C;
+  --color-success: #1E7A5B;
+  --color-warning: #B4690E;
+  --color-danger: #B91C1C;
 
   /* shadcn/ui Semantic Mappings */
-  --color-background: #FFF8F0;
-  --color-foreground: #243B55;
+  --color-background: #EDF3F8;
+  --color-foreground: #10243E;
   --color-card: #FFFFFF;
-  --color-card-foreground: #243B55;
+  --color-card-foreground: #10243E;
   --color-popover: #FFFFFF;
-  --color-popover-foreground: #243B55;
-  --color-primary: #D76B50;
+  --color-popover-foreground: #10243E;
+  --color-primary: #C43E3E;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #F8E8DC;
-  --color-secondary-foreground: #243B55;
-  --color-muted: #EAF0F5;
-  --color-muted-foreground: #667788;
-  --color-accent: #E8AD65;
-  --color-accent-foreground: #243B55;
-  --color-destructive: #B94C4C;
+  --color-secondary: #E2ECF5;
+  --color-secondary-foreground: #0F223D;
+  --color-muted: #DCE7F2;
+  --color-muted-foreground: #4B6078;
+  --color-accent: #E09F3E;
+  --color-accent-foreground: #0F223D;
+  --color-destructive: #B91C1C;
   --color-destructive-foreground: #FFFFFF;
-  --color-border: #E6DDD3;
-  --color-input: #D8CFC4;
-  --color-ring: #D76B50;
+  --color-border: #CBD8E6;
+  --color-input: #B8C9DC;
+  --color-ring: #C43E3E;
 
   /* Typography */
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;

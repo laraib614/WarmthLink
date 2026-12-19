@@ -114,9 +114,9 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
               center={[value.lat, value.lng]}
               radius={PUBLIC_PRIVACY_RADIUS_METERS}
               pathOptions={{
-                color: "#D76B50",
-                fillColor: "#D76B50",
-                fillOpacity: 0.25,
+                color: "#C43E3E",
+                fillColor: "#C43E3E",
+                fillOpacity: 0.22,
                 weight: 2,
               }}
             />

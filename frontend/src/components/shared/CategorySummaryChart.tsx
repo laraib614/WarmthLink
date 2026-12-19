@@ -20,12 +20,12 @@ import { LoadingSkeleton } from "./LoadingSkeleton";
 import { STATUS_LABELS } from "./StatusBadge";
 
 const BAR_COLORS: Record<AidCategory, string> = {
-  winter_clothing: "#D76B50",
-  food: "#E8AD65",
-  heating: "#B94C4C",
-  medical: "#2F7D62",
-  shelter: "#243B55",
-  other: "#667788",
+  winter_clothing: "#C43E3E",
+  food: "#E09F3E",
+  heating: "#B91C1C",
+  medical: "#1E7A5B",
+  shelter: "#0F223D",
+  other: "#4B6078",
 };
 
 interface ChartDatum {
@@ -75,7 +75,7 @@ export function CategorySummaryChart({
       category: entry.category,
       label: CATEGORY_LABELS[entry.category] ?? entry.category,
       count: entry.count,
-      fill: BAR_COLORS[entry.category] ?? "#D76B50",
+      fill: BAR_COLORS[entry.category] ?? "#C43E3E",
     }));
 
   if (!data || chartData.length === 0) {
@@ -128,12 +128,12 @@ export function CategorySummaryChart({
               data={chartData}
               margin={{ top: 10, right: 16, left: -12, bottom: 16 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E6DDD3" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#CBD8E6" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#243B55", fontSize: 12 }}
+                tick={{ fill: "#10243E", fontSize: 12 }}
                 tickLine={false}
-                axisLine={{ stroke: "#E6DDD3" }}
+                axisLine={{ stroke: "#CBD8E6" }}
                 interval={0}
                 angle={chartData.length > 4 ? -15 : 0}
                 textAnchor={chartData.length > 4 ? "end" : "middle"}
@@ -141,17 +141,17 @@ export function CategorySummaryChart({
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: "#667788", fontSize: 12 }}
+                tick={{ fill: "#4B6078", fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
               />
               <Tooltip
-                cursor={{ fill: "#F8E8DC", opacity: 0.45 }}
+                cursor={{ fill: "#E2ECF5", opacity: 0.6 }}
                 contentStyle={{
                   backgroundColor: "#FFFFFF",
-                  border: "1px solid #E6DDD3",
+                  border: "1px solid #CBD8E6",
                   borderRadius: "0.5rem",
-                  color: "#243B55",
+                  color: "#10243E",
                   fontSize: "0.875rem",
                 }}
                 formatter={(value) => {
