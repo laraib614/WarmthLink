@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import { useRequests } from "@/hooks/useRequests";
-import { useStats } from "@/hooks/useStats";
 import type { PublicAidRequest } from "@/types/warmthlink";
 
 export interface LandingPageProps {
@@ -76,7 +75,6 @@ const SIMPLE_STORY = [
 
 export function LandingPage({ requestAidPath = "/requests/new" }: LandingPageProps) {
   const requestsQuery = useRequests();
-  const statsQuery = useStats();
   const createPledge = useCreatePledge();
 
   const [selectedRequest, setSelectedRequest] = useState<PublicAidRequest | null>(null);
@@ -85,10 +83,6 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
   const openRequests = (requestsQuery.data?.items ?? [])
     .filter((item) => item.status !== "delivered")
     .slice(0, 3);
-
-  const totalRequests = statsQuery.data?.totalRequests ?? 0;
-  const deliveredCount =
-    statsQuery.data?.byStatus.find((s) => s.status === "delivered")?.count ?? 0;
 
   function handleOpenPledge(request: PublicAidRequest) {
     setSelectedRequest(null);
@@ -126,21 +120,6 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
                 <Link to={requestAidPath}>Ask for Help</Link>
               </Button>
             </div>
-
-            {totalRequests > 0 && (
-              <div className="flex flex-wrap items-center gap-6 border-t border-border/80 pt-5 text-sm">
-                <div>
-                  <span className="font-heading text-xl font-bold text-navy">{totalRequests}</span>
-                  <span className="ml-1.5 text-slate">community requests</span>
-                </div>
-                <div>
-                  <span className="font-heading text-xl font-bold text-success">
-                    {deliveredCount}
-                  </span>
-                  <span className="ml-1.5 text-slate">delivered safely</span>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-6">
