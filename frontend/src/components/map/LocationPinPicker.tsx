@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { useGeocode } from "@/hooks/useGeocode";
 import {
   approximateCoordinates,
-  formatApproxCoordinateLabel,
   PUBLIC_PRIVACY_RADIUS_METERS,
   type ApproxCoordinate,
 } from "@/lib/privacy";
@@ -59,10 +58,9 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="space-y-1">
-        <Label htmlFor="area-search-input">Approximate Area on Map</Label>
+        <Label htmlFor="area-search-input">Choose Your General Neighborhood</Label>
         <p className="text-xs text-muted-foreground">
-          Search a neighborhood (not your exact street) or click the map to place a 700m privacy
-          zone.
+          Search your neighborhood (not your street address) or tap the map to mark a general area.
         </p>
       </div>
 
@@ -130,12 +128,12 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
         <span className="inline-flex items-center gap-1.5">
           <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           {value
-            ? formatApproxCoordinateLabel(value.lat, value.lng)
-            : "Click anywhere on the map or search an area above."}
+            ? "General neighborhood area selected"
+            : "Tap anywhere on the map or search your neighborhood above."}
         </span>
         <span className="inline-flex items-center gap-1 text-success">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Exact address stays private
+          Your exact home stays private
         </span>
       </div>
     </div>

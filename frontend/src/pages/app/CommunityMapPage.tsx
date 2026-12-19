@@ -23,17 +23,17 @@ export function CommunityMapPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
-            Community Aid Map & Active Needs
+            Neighborhood Aid Map
           </h1>
           <p className="text-sm text-muted-foreground">
-            Explore verified community needs across approximate neighborhood zones and offer
-            support safely.
+            Explore general neighborhoods where neighbors need support. Tap any shaded area to see
+            how you can help.
           </p>
         </div>
         <Button asChild>
           <Link to="/requests/new">
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            Submit Aid Request
+            Ask for Help
           </Link>
         </Button>
       </div>
@@ -91,7 +91,7 @@ export function CommunityMapPage() {
                       {req.status}
                     </Badge>
                     <Badge variant={req.urgencyAdvisory === "high" ? "danger" : "outline"}>
-                      AI Advisory: {req.urgencyAdvisory}
+                      Suggested Priority: {req.urgencyAdvisory}
                     </Badge>
                   </div>
                   <CardTitle className="pt-1 text-base text-navy">{req.title}</CardTitle>

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,13 +11,13 @@ vi.mock("@/components/shared/CategorySummaryChart", () => ({
   CategorySummaryChart: () => <div data-testid="category-summary-chart">Category Chart</div>,
 }));
 
-describe("AdminTriagePage (integrated with shared chart & badges)", () => {
+describe("AdminTriagePage (Coordinator Desk)", () => {
   afterEach(() => {
     window.sessionStorage.clear();
     resetMockStore();
   });
 
-  it("renders summary chart and allows admin to verify and assign a volunteer", async () => {
+  it("filters by queue tab, approves pending request, and assigns a verified volunteer", async () => {
     window.sessionStorage.setItem("warmthlink_dev_demo_role", "admin");
     const user = userEvent.setup();
     const client = new QueryClient();
@@ -37,21 +37,23 @@ describe("AdminTriagePage (integrated with shared chart & badges)", () => {
       await screen.findByText(/Weekly pantry essentials and infant formula/i)
     ).toBeInTheDocument();
 
-    // Verify pending req-002
-    await user.click(screen.getByRole("button", { name: /Verify Request/i }));
+    // Switch to Needs Review tab -> shows only pending request
+    await user.click(screen.getByRole("tab", { name: /Needs Review/i }));
+    expect(
+      screen.getByText(/Weekly pantry essentials and infant formula/i)
+    ).toBeInTheDocument();
+
+    // Approve pending req-002
+    await user.click(screen.getByRole("button", { name: /Approve & Verify/i }));
     expect(
       await screen.findByText(/Verified "Weekly pantry essentials and infant formula"/i)
     ).toBeInTheDocument();
 
-    // Assign volunteer to req-001
-    const volunteerInput = document.getElementById("assign-req-001") as HTMLInputElement;
-    fireEvent.change(volunteerInput, { target: { value: "dev-volunteer-001" } });
-
+    // Switch to Ready to Assign tab and assign Amina Patel (default verified volunteer)
+    await user.click(screen.getByRole("tab", { name: /Ready to Assign/i }));
     const assignButtons = screen.getAllByRole("button", { name: /^Assign$/i });
     await user.click(assignButtons[0]);
 
-    expect(
-      await screen.findByText(/Assigned volunteer "dev-volunteer-001"/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Assigned Amina Patel/i)).toBeInTheDocument();
   });
 });

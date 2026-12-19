@@ -51,20 +51,20 @@ export function BrowseRequestsPage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-navy">
-              Browse Aid Requests
+              Community Needs
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
-              Discover verified and incoming community needs near approximate neighborhood areas.
-              Pledge items directly and help local volunteers deliver warmth safely.
+              See what neighbors need in your area. Offer matching items directly and local
+              volunteers will coordinate safe drop-offs.
             </p>
             <div className="flex flex-wrap gap-2 pt-1 text-xs text-slate">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1">
                 <Lock className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-                <span>Approximate areas only</span>
+                <span>General neighborhoods only</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1">
                 <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-                <span>Urgency tags are AI Advisory</span>
+                <span>Every request reviewed by coordinators</span>
               </span>
             </div>
           </div>

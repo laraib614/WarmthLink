@@ -36,7 +36,7 @@ describe("RequestDetailPage privacy & delivery controls", () => {
     expect(
       await screen.findByText(/Portable space heater & thermal socks/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/Private Delivery Address Protected/i)).toBeInTheDocument();
+    expect(screen.getByText(/Home Address Kept Private/i)).toBeInTheDocument();
     expect(screen.queryByText(/409 Oakwood Crest/i)).not.toBeInTheDocument();
   });
 
@@ -57,7 +57,9 @@ describe("RequestDetailPage privacy & delivery controls", () => {
       </QueryClientProvider>
     );
 
-    expect(await screen.findByText(/Authorized Delivery Details/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /Private Delivery Address/i })
+    ).toBeInTheDocument();
     // Exact address stays masked until explicit click
     expect(screen.queryByText(/409 Oakwood Crest/i)).not.toBeInTheDocument();
 

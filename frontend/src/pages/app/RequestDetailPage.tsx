@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams, useLocation } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -44,7 +44,7 @@ export function RequestDetailPage() {
   if (isLoading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <LoadingSkeleton variant="detail" label="Loading aid request details..." />
+        <LoadingSkeleton variant="detail" label="Loading request details..." />
       </div>
     );
   }
@@ -53,16 +53,16 @@ export function RequestDetailPage() {
     return (
       <div className="mx-auto max-w-2xl space-y-4 px-4 py-12">
         <ErrorBanner
-          title="Unable to Load Request"
+          title="Could not open this request"
           message={
-            error instanceof Error ? error.message : "This aid request could not be found."
+            error instanceof Error ? error.message : "This request may have been removed."
           }
           onRetry={() => void refetch()}
         />
         <Button asChild variant="outline">
           <Link to="/browse">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Requests
+            Back to Community Needs
           </Link>
         </Button>
       </div>
@@ -89,7 +89,7 @@ export function RequestDetailPage() {
       requestId: request.id,
       status: "delivered",
     });
-    setActionMessage("Delivery recorded as completed. Thank you for helping your community.");
+    setActionMessage("Delivery recorded as completed. Thank you for helping a neighbor!");
   }
 
   return (
@@ -98,7 +98,7 @@ export function RequestDetailPage() {
         <Button asChild variant="ghost" size="sm">
           <Link to="/browse">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Community Requests
+            Back to Community Needs
           </Link>
         </Button>
         <div className="flex flex-wrap items-center gap-2">
@@ -111,10 +111,10 @@ export function RequestDetailPage() {
       {justCreated && (
         <Alert variant="success">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Aid Request Submitted</AlertTitle>
+          <AlertTitle>Your Request Has Been Received</AlertTitle>
           <AlertDescription>
-            Your request is now in the review queue. Only your approximate neighborhood zone is
-            visible publicly.
+            A local coordinator will review your request shortly. Only your general neighborhood is
+            visible to the public.
           </AlertDescription>
         </Alert>
       )}
@@ -132,7 +132,7 @@ export function RequestDetailPage() {
           <CardDescription className="flex flex-wrap items-center gap-2 pt-1">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              {request.neighborhood} (approximate area)
+              {request.neighborhood} (general neighborhood)
             </span>
           </CardDescription>
         </CardHeader>
@@ -140,7 +140,7 @@ export function RequestDetailPage() {
           <p className="text-sm leading-relaxed text-foreground">{request.description}</p>
 
           <div className="space-y-2">
-            <h4 className="font-heading text-sm font-semibold text-navy">Needed Items</h4>
+            <h4 className="font-heading text-sm font-semibold text-navy">Items Needed</h4>
             <div className="flex flex-wrap gap-2">
               {request.items.map((item) => (
                 <Badge key={item} variant="secondary">
@@ -159,12 +159,12 @@ export function RequestDetailPage() {
               {canPledge ? (
                 <Button type="button" onClick={() => setPledgeOpen(true)}>
                   <HeartHandshake className="h-4 w-4" aria-hidden="true" />
-                  <span>Pledge Support</span>
+                  <span>Offer to Help</span>
                 </Button>
               ) : (
                 <Button asChild variant="secondary">
                   <Link to="/login" state={{ from: `/requests/${request.id}` }}>
-                    Sign in as Donor to Pledge
+                    Sign In to Donate Items
                   </Link>
                 </Button>
               )}
@@ -180,13 +180,13 @@ export function RequestDetailPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Lock className="h-5 w-5 text-success" aria-hidden="true" />
-                <CardTitle>Authorized Delivery Details</CardTitle>
+                <CardTitle>Private Delivery Address</CardTitle>
               </div>
-              <Badge variant="success">Private Access Granted</Badge>
+              <Badge variant="success">Authorized Access</Badge>
             </div>
             <CardDescription>
-              Visible only because you are the assigned volunteer, request owner, or NGO
-              administrator. Never share or screenshot private addresses.
+              Shared privately with you for this delivery. Click below when you are ready to view
+              the address.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -199,7 +199,7 @@ export function RequestDetailPage() {
               {revealAddress ? (
                 <>
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  Hide Exact Address
+                  Hide Delivery Address
                 </>
               ) : (
                 <>
@@ -212,12 +212,12 @@ export function RequestDetailPage() {
             {revealAddress && (
               <div className="space-y-2 rounded-md border border-border bg-cream/70 p-4 text-sm">
                 <div>
-                  <span className="font-semibold text-navy">Exact Delivery Address:</span>{" "}
+                  <span className="font-semibold text-navy">Delivery Address:</span>{" "}
                   <span>{request.deliveryDetails.exactAddress}</span>
                 </div>
                 {request.deliveryDetails.contactNotes && (
                   <div>
-                    <span className="font-semibold text-navy">Delivery Notes:</span>{" "}
+                    <span className="font-semibold text-navy">Drop-Off Notes:</span>{" "}
                     <span>{request.deliveryDetails.contactNotes}</span>
                   </div>
                 )}
@@ -232,7 +232,7 @@ export function RequestDetailPage() {
                   onClick={() => void handleMarkDelivered()}
                 >
                   <PackageCheck className="h-4 w-4" aria-hidden="true" />
-                  {updateStatusMutation.isPending ? "Recording delivery..." : "Mark as Delivered"}
+                  {updateStatusMutation.isPending ? "Saving..." : "Mark as Delivered"}
                 </Button>
               </div>
             )}
@@ -241,9 +241,9 @@ export function RequestDetailPage() {
       ) : (
         <Alert>
           <Lock className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Private Delivery Address Protected</AlertTitle>
+          <AlertTitle>Home Address Kept Private</AlertTitle>
           <AlertDescription>
-            Exact street details are redacted on public views and released strictly to the verified
+            Exact street details stay hidden on public pages and are shared only with the verified
             volunteer assigned to deliver this request.
           </AlertDescription>
         </Alert>

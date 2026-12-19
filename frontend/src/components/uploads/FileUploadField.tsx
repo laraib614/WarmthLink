@@ -60,10 +60,10 @@ export function FileUploadField({
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="space-y-1">
-        <Label htmlFor="secure-file-upload">Optional Supporting Document or Photo</Label>
+        <Label htmlFor="secure-file-upload">Optional Photo or Supporting Document</Label>
         <p className="text-xs text-muted-foreground">
-          Upload a JPG, PNG, WebP, or PDF (max 5 MB). Stored in a private S3 bucket using a
-          short-lived 60-second upload link.
+          Attach a JPG, PNG, WebP photo, or PDF (up to 5 MB). Kept private for coordinator review
+          only.
         </p>
       </div>
 
@@ -105,8 +105,8 @@ export function FileUploadField({
             <FileText className="h-5 w-5 shrink-0 text-navy" aria-hidden="true" />
             <span>
               {uploadMutation.isPending
-                ? "Uploading securely to private storage..."
-                : "No file attached yet (optional)"}
+                ? "Uploading file securely..."
+                : "No file attached (optional)"}
             </span>
           </div>
           <Button
@@ -131,7 +131,7 @@ export function FileUploadField({
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-        Attachments are never made public and are accessible only for NGO verification.
+        Attachments stay strictly private and are never shown publicly.
       </p>
     </div>
   );

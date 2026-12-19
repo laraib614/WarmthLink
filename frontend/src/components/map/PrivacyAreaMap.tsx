@@ -87,8 +87,8 @@ export function PrivacyAreaMap({
                       Area: <strong>{request.neighborhood}</strong> (approximate zone)
                     </div>
                     <div className="text-xs text-slate">
-                      Status: <strong className="capitalize">{request.status}</strong> · Advisory
-                      Urgency: <strong className="capitalize">{request.urgencyAdvisory}</strong>
+                      Status: <strong className="capitalize">{request.status}</strong> · Suggested
+                      Priority: <strong className="capitalize">{request.urgencyAdvisory}</strong>
                     </div>
                     {onSelectRequest && (
                       <Button
@@ -111,9 +111,9 @@ export function PrivacyAreaMap({
       <div className="flex items-start gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
         <p>
-          <strong>Location Privacy Protected:</strong> Shaded circles show approximate
-          neighborhood zones (~700m radius). Exact street addresses are never displayed publicly and
-          are shared only with assigned volunteers.
+          <strong>Privacy Protected:</strong> Shaded circles show general neighborhoods only. Exact
+          street addresses are never shown on public maps and are shared solely with the assigned
+          volunteer.
         </p>
       </div>
     </div>

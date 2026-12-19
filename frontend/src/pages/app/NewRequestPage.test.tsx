@@ -17,7 +17,7 @@ describe("NewRequestPage (integrated with AidRequestForm)", () => {
     resetMockStore();
   });
 
-  it("extracts an advisory AI draft and populates AidRequestForm only after explicit user click", async () => {
+  it("extracts a suggested draft and populates AidRequestForm only after explicit user click", async () => {
     const user = userEvent.setup();
     const client = new QueryClient();
 
@@ -34,7 +34,7 @@ describe("NewRequestPage (integrated with AidRequestForm)", () => {
       </QueryClientProvider>
     );
 
-    const aiTextarea = screen.getByLabelText(/Describe your need naturally/i);
+    const aiTextarea = screen.getByLabelText(/Tell us what you need in your own words/i);
     fireEvent.change(aiTextarea, {
       target: {
         value:
@@ -42,15 +42,15 @@ describe("NewRequestPage (integrated with AidRequestForm)", () => {
       },
     });
 
-    await user.click(screen.getByRole("button", { name: /Extract Advisory Draft/i }));
+    await user.click(screen.getByRole("button", { name: /Fill Form Suggestions/i }));
 
-    expect(await screen.findByText(/Suggested Draft \(Advisory\)/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Suggested Draft — Please Review/i)).toBeInTheDocument();
 
-    // Form title stays empty until user explicitly clicks "Apply Draft"
+    // Form title stays empty until user explicitly clicks "Use These Suggestions in Form"
     const titleInput = document.getElementById("aid-title") as HTMLInputElement;
     expect(titleInput.value).toBe("");
 
-    await user.click(screen.getByRole("button", { name: /Apply Draft to Form Below/i }));
+    await user.click(screen.getByRole("button", { name: /Use These Suggestions in Form/i }));
     expect(titleInput.value).toMatch(/Urgent: freezing tonight/i);
 
     // Fill required neighborhood and private delivery address, then submit
