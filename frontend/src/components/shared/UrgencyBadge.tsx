@@ -10,9 +10,9 @@ export const URGENCY_LABELS: Record<UrgencyLevel, string> = {
 };
 
 export const URGENCY_OPTIONS: { value: UrgencyLevel; label: string }[] = [
-  { value: "high", label: "High (AI Advisory)" },
-  { value: "medium", label: "Medium (AI Advisory)" },
-  { value: "low", label: "Low (AI Advisory)" },
+  { value: "high", label: "High Priority (Suggested)" },
+  { value: "medium", label: "Medium Priority (Suggested)" },
+  { value: "low", label: "Low Priority (Suggested)" },
 ];
 
 const URGENCY_CONFIG: Record<
@@ -49,8 +49,8 @@ export function UrgencyBadge({ urgency, className }: UrgencyBadgeProps) {
   return (
     <Badge
       variant={config.variant}
-      title="AI Advisory only — urgency is estimated as guidance and is always reviewed by a human coordinator."
-      aria-label={`Urgency: ${label} (AI Advisory)`}
+      title="Suggested priority only — always reviewed and confirmed by a local coordinator."
+      aria-label={`Priority: ${label} (Suggested)`}
       className={cn("gap-1 whitespace-nowrap font-medium", className)}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -59,7 +59,7 @@ export function UrgencyBadge({ urgency, className }: UrgencyBadgeProps) {
         ·
       </span>
       <span className="text-[11px] font-semibold uppercase tracking-wide opacity-90">
-        AI Advisory
+        Advisory
       </span>
     </Badge>
   );

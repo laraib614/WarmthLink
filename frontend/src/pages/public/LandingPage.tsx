@@ -22,44 +22,44 @@ export interface LandingPageProps {
 const HIGHLIGHTS = [
   {
     icon: Lock,
-    title: "Location Privacy First",
+    title: "Your Address Stays Private",
     description:
-      "Public listings and maps show only approximate neighborhood areas (~500m–1km). Exact addresses are never exposed publicly.",
+      "Community listings and neighborhood maps show only a general area. Your exact street address is never shown publicly.",
   },
   {
     icon: Sparkles,
-    title: "Advisory AI, Human Decisions",
+    title: "Real People Review Every Need",
     description:
-      "AI helps organize incoming requests, suggest urgency labels, and translate notes — while human coordinators make every decision.",
+      "Helpful writing tools organize incoming requests quickly, while real local coordinators review and guide every decision.",
   },
   {
     icon: Truck,
-    title: "Verified Volunteer Delivery",
+    title: "Trusted Volunteer Deliveries",
     description:
-      "NGOs and admins verify requests and assign trusted volunteers, who alone unlock delivery details for their assigned task.",
+      "Coordinators verify each request and assign a vetted volunteer, who alone receives delivery details for that trip.",
   },
 ];
 
 const QUICK_STEPS = [
   {
     step: "01",
-    title: "Submit a structured need",
+    title: "Share what you need",
     description:
-      "Requesters share needed items and a general neighborhood, with optional AI parsing to speed up intake.",
+      "Tell your community which essentials would help most and pick your general neighborhood.",
     status: "pending" as const,
   },
   {
     step: "02",
-    title: "Verify & match support",
+    title: "Coordinator checks & verifies",
     description:
-      "Coordinators review advisory urgency tags, verify details, and open requests for community pledges.",
+      "A local coordinator reviews the request and opens it for neighbors to offer matching supplies.",
     status: "verified" as const,
   },
   {
     step: "03",
-    title: "Coordinate safe delivery",
+    title: "Safe volunteer drop-off",
     description:
-      "An assigned volunteer receives exact delivery details privately and marks the request delivered once complete.",
+      "A verified volunteer receives your private delivery address and brings items straight to your door.",
     status: "delivered" as const,
   },
 ];
@@ -119,15 +119,15 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
               <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
-                  Human-verified requests
+                  Reviewed by real coordinators
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-coral" aria-hidden="true" />
-                  Approximate public zones (~500m–1km)
+                  Home addresses kept private
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-warning" aria-hidden="true" />
-                  Advisory AI only
+                  Verified volunteer drop-offs
                 </span>
               </div>
             </div>
@@ -177,7 +177,7 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
                 Current Community Needs
               </h2>
               <p className="text-sm text-slate sm:text-base">
-                Real category counts aggregated directly from active WarmthLink records.
+                See what neighbors need most right now, updated as requests come in.
               </p>
             </div>
             <Button asChild variant="outline" className="self-start sm:self-auto">
@@ -199,8 +199,8 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
                 Built around trust, privacy, and accountability
               </h2>
               <p className="text-sm leading-relaxed text-slate sm:text-base">
-                Coordinating aid requires more than a spreadsheet. WarmthLink puts clear guardrails
-                around location data, role permissions, and AI assistance.
+                Helping neighbors should feel clear, safe, and personal. WarmthLink protects private
+                addresses and keeps trusted local coordinators involved at every step.
               </p>
             </div>
 

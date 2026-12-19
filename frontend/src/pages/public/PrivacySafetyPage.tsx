@@ -16,70 +16,71 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const COMMITMENTS = [
   {
     icon: MapPin,
-    title: "Approximate Public Locations Only",
+    title: "General Neighborhoods Only",
     description:
-      "Public API responses return only rounded approximate coordinates (~500m–1km radius) and a neighborhood label. Exact home addresses are stripped before reaching the browser.",
+      "Community listings and neighborhood maps show only a general area—never a house number, apartment, or street name.",
   },
   {
     icon: KeyRound,
-    title: "Strict Volunteer Delivery Access",
+    title: "Addresses Shared Only for Delivery",
     description:
-      "Delivery details such as exact street address and contact notes are returned only when the signed-in volunteer is explicitly assigned to that request (or for the requester and admin).",
+      "Exact delivery details are unlocked strictly for the trusted volunteer assigned to bring your items—and for the local coordinator overseeing the drop-off.",
   },
   {
     icon: Sparkles,
-    title: "Advisory AI Guardrail",
+    title: "People Always Make the Decisions",
     description:
-      "All AI-generated fields (suggested category, urgency, summary, or translation) are flagged as advisory only. Humans review and make every verification and allocation decision.",
+      "Helpful writing tools may suggest a category or priority level to save time, but real local coordinators review and decide every single request.",
   },
   {
     icon: FileLock2,
-    title: "Private, Short-Lived File Uploads",
+    title: "Private, Temporary Attachments",
     description:
-      "Optional attachments upload directly to a 100% private storage bucket via short-lived 60-second presigned URLs, with MIME/size validation and a 7-day lifecycle policy.",
+      "Any optional photo or note you attach stays completely private for coordinator review and is automatically removed once it is no longer needed.",
   },
   {
     icon: ShieldCheck,
-    title: "Role-Based Access Control",
+    title: "Verified Volunteer & Coordinator Access",
     description:
-      "User roles (requester, donor, volunteer, admin) are managed through authenticated groups and verified via JWT authorizers before protected backend handlers execute.",
+      "Anyone can ask for help or offer donations, while volunteer driver and coordinator accounts are approved individually by our local team.",
   },
   {
     icon: ScrollText,
-    title: "PII-Scrubbed, Short-Retention Logs",
+    title: "Minimal Personal Information",
     description:
-      "Operational logs scrub personally identifiable information and retain entries for 7 days only — reducing exposure risk and keeping cloud usage minimal.",
+      "We collect only the details required to deliver essential items safely—and we never publish personal contact notes or sell community information.",
   },
 ];
 
 export function PrivacySafetyPage() {
   return (
     <div className="bg-background">
-      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Header */}
-        <section className="max-w-3xl space-y-3">
+      {/* Distinct Calm Mist Header */}
+      <section className="border-b border-border bg-mist/60">
+        <div className="mx-auto max-w-6xl space-y-3 px-4 py-10 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-navy">
             <Lock className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-            <span>Trust & Data Protection</span>
+            <span>Your Safety Comes First</span>
           </span>
           <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Privacy & Safety Commitments
+            How We Protect Your Privacy
           </h1>
-          <p className="text-base leading-relaxed text-slate sm:text-lg">
-            People asking for urgent help deserve dignity and physical safety. WarmthLink protects
-            sensitive location details and keeps human coordinators in full control.
+          <p className="max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
+            Asking for help should always feel safe and respectful. Here is exactly what neighbors
+            can see—and what stays strictly private.
           </p>
-        </section>
+        </div>
+      </section>
 
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Visual Comparison */}
         <section className="space-y-4">
           <div className="space-y-1">
             <h2 className="font-heading text-2xl font-bold text-navy">
-              What Is Public vs. Private
+              What Is Shared vs. What Stays Private
             </h2>
             <p className="text-sm text-slate">
-              Illustrative comparison of how WarmthLink separates public discovery from delivery
-              details.
+              We separate public community needs from private home delivery details.
             </p>
           </div>
 
@@ -88,18 +89,18 @@ export function PrivacySafetyPage() {
               <CardHeader className="border-b border-border/70 bg-mist/50">
                 <CardTitle className="flex items-center gap-2 text-lg text-navy">
                   <MapPin className="h-5 w-5 text-coral" aria-hidden="true" />
-                  <span>Public & Donor View</span>
+                  <span>What Donors &amp; Neighbors See</span>
                 </CardTitle>
                 <CardDescription>
-                  Returned by public browse endpoints and shown on community maps.
+                  Just enough information to offer matching supplies safely.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2.5 pt-5 text-sm text-navy">
-                <p>✓ Request title, description, and needed items</p>
-                <p>✓ Category, status, and AI Advisory urgency badge</p>
-                <p>✓ General neighborhood label & approximate radius (~500m–1km)</p>
+                <p>✓ Request title, brief description, and needed items</p>
+                <p>✓ Category, current progress, and suggested priority</p>
+                <p>✓ General neighborhood name and shaded area on the map</p>
                 <p className="font-medium text-danger">✗ Exact street address or apartment number</p>
-                <p className="font-medium text-danger">✗ Private contact notes or phone details</p>
+                <p className="font-medium text-danger">✗ Private drop-off notes or personal details</p>
               </CardContent>
             </Card>
 
@@ -107,17 +108,17 @@ export function PrivacySafetyPage() {
               <CardHeader className="border-b border-border/70 bg-peach/50">
                 <CardTitle className="flex items-center gap-2 text-lg text-navy">
                   <EyeOff className="h-5 w-5 text-navy" aria-hidden="true" />
-                  <span>Assigned Volunteer / Coordinator View</span>
+                  <span>What Your Assigned Volunteer Sees</span>
                 </CardTitle>
                 <CardDescription>
-                  Unlocked only after authorization and explicit assignment verification.
+                  Unlocked only after a coordinator verifies the need and assigns a driver.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2.5 pt-5 text-sm text-navy">
-                <p>✓ All public request fields for fulfillment context</p>
-                <p>✓ Verified assignment record linked to volunteer ID</p>
-                <p>✓ Exact delivery address (strictly for assigned volunteer, requester, or admin)</p>
-                <p>✓ Optional delivery contact notes needed for safe handoff</p>
+                <p>✓ The items requested so the right supplies arrive</p>
+                <p>✓ Confirmation that they are the assigned driver for this trip</p>
+                <p>✓ Your exact delivery address (hidden until clicked to reveal)</p>
+                <p>✓ Any drop-off notes you shared (such as buzzer or lobby info)</p>
               </CardContent>
             </Card>
           </div>
@@ -125,7 +126,7 @@ export function PrivacySafetyPage() {
 
         {/* Detailed Commitments */}
         <section className="space-y-5">
-          <h2 className="font-heading text-2xl font-bold text-navy">Built-In Guardrails</h2>
+          <h2 className="font-heading text-2xl font-bold text-navy">Our Safety Promises</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {COMMITMENTS.map((item) => {
               const Icon = item.icon;
@@ -149,15 +150,15 @@ export function PrivacySafetyPage() {
         {/* Safety Notice */}
         <section className="rounded-lg border border-warning/30 bg-warning/10 p-5 text-sm leading-relaxed text-navy">
           <strong className="font-heading font-semibold">Emergency notice: </strong>
-          WarmthLink coordinates community supply requests and is not an emergency dispatch service.
-          If someone is in immediate physical danger or facing a life-threatening medical emergency,
-          please contact local emergency services right away.
+          WarmthLink connects neighbors with essential supplies and is not an emergency response
+          line. If someone is in immediate danger or facing a medical emergency, please contact
+          local emergency services right away.
         </section>
 
         <section className="flex flex-wrap items-center gap-3 pb-4">
           <Button asChild size="lg">
             <Link to="/browse">
-              <span>Browse Open Requests</span>
+              <span>Browse Community Needs</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>

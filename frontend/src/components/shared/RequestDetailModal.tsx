@@ -113,11 +113,11 @@ export function RequestDetailModal({
                 <div className="rounded-lg border border-border bg-peach/50 p-3.5">
                   <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy">
                     <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-                    <span>Advisory Urgency</span>
+                    <span>Coordinator Reviewed</span>
                   </div>
                   <p className="text-xs leading-relaxed text-slate">
-                    Urgency levels are AI-assisted advisory signals only. Human coordinators always
-                    review, verify, and prioritize every request.
+                    Priority badges are helpful suggestions only. Real local coordinators review,
+                    verify, and coordinate every neighbor&apos;s request.
                   </p>
                 </div>
               </div>

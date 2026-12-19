@@ -26,11 +26,11 @@ export function AppFooter() {
             <div className="flex flex-wrap gap-3 pt-1 text-xs text-white/80">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
                 <Lock className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
-                Approximate locations only
+                Home addresses kept private
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
                 <Sparkles className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
-                AI assistance is advisory only
+                Reviewed by local coordinators
               </span>
             </div>
           </div>

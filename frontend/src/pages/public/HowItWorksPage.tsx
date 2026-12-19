@@ -27,82 +27,82 @@ interface RoleGuide {
 const ROLE_GUIDES: RoleGuide[] = [
   {
     role: "requester",
-    label: "Requester",
+    label: "People Asking for Help",
     icon: ClipboardList,
-    summary: "Neighbors or families requesting essential winter, food, heating, or medical aid.",
+    summary: "Neighbors and families asking for winter clothing, groceries, heating, or basic supplies.",
     steps: [
-      "Describe the needed items in plain language — optional AI assistance can help prefill structured fields for review.",
-      "Choose a general neighborhood or approximate area on the map so public listings stay privacy-safe.",
-      "Attach optional supporting documents directly to private storage if helpful for coordinators.",
-      "Track the request lifecycle from Pending to Verified, Assigned, and Delivered.",
+      "Share what you need in plain words—you can optionally use our quick-fill helper to organize your list faster.",
+      "Pick your general neighborhood on the map so donors can find nearby needs without seeing your home address.",
+      "Enter your exact delivery address privately so only your assigned volunteer knows where to deliver.",
+      "Follow your request step by step from Pending to Verified, Assigned, and Delivered.",
     ],
-    accessNote: "Can create requests and view full details of their own submissions only.",
+    accessNote: "Only you, local coordinators, and your assigned volunteer can view your delivery address.",
   },
   {
     role: "donor",
-    label: "Donor",
+    label: "Community Donors",
     icon: HeartHandshake,
-    summary: "Community members ready to contribute blankets, coats, groceries, or essential items.",
+    summary: "Neighbors and local supporters offering warm blankets, coats, food, or essential items.",
     steps: [
-      "Browse open requests by category, status, neighborhood search, or advisory urgency.",
-      "Inspect approximate location zones (~500m–1km) without viewing any exact home address.",
-      "Submit a pledge with the items you can offer, a preferred drop-off window, and a coordination note.",
-      "Follow coordinator instructions for safe, confirmed handoff.",
+      "Browse open requests by category, status, or neighborhood—or explore the general area map.",
+      "Review the requested items while keeping recipient home addresses completely private.",
+      "Offer matching items with a convenient drop-off or pickup time window.",
+      "Coordinate handoff smoothly with local volunteers to deliver warmth safely.",
     ],
-    accessNote: "Sees public request summaries and approximate neighborhood areas only.",
+    accessNote: "Donors see public needs and general neighborhood areas only.",
   },
   {
     role: "volunteer",
-    label: "Volunteer",
+    label: "Volunteer Drivers",
     icon: Truck,
-    summary: "Trusted local helpers delivering verified aid items directly to recipients.",
+    summary: "Trusted local helpers delivering verified items right to a neighbor's door.",
     steps: [
-      "Receive a delivery assignment after an NGO or admin verifies the request.",
-      "Unlock exact delivery details strictly for requests assigned to your volunteer account.",
-      "Complete the drop-off respectfully and coordinate through approved notes.",
-      "Update delivery progress so requesters and coordinators have an accurate record.",
+      "Receive a delivery assignment once a coordinator verifies the request and supplies are ready.",
+      "Open your personal delivery queue and click to reveal the exact address for that assigned trip.",
+      "Drop off the items respectfully following any private notes provided by the household.",
+      "Mark the delivery complete so coordinators and neighbors know the items arrived safely.",
     ],
-    accessNote: "Exact address is authorized strictly when assignedVolunteerId matches your account.",
+    accessNote: "Volunteers can view exact delivery addresses strictly for trips assigned to them.",
   },
   {
     role: "admin",
-    label: "Admin / NGO",
+    label: "Local Coordinators",
     icon: ShieldCheck,
-    summary: "Coordinators overseeing verification, safety checks, volunteer assignment, and totals.",
+    summary: "Community and NGO coordinators reviewing needs, verifying safety, and organizing deliveries.",
     steps: [
-      "Review incoming requests and verify authenticity before opening them broadly.",
-      "Consider AI-generated urgency indicators as advisory guidance — never as automated approval.",
-      "Assign vetted volunteers and coordinate donor pledges to fulfill items efficiently.",
-      "Monitor real category and status breakdowns aggregated from live platform data.",
+      "Review new requests in the Coordinator Desk and verify details before opening them to donors.",
+      "Use priority suggestions as helpful context—while making every approval decision yourself.",
+      "Assign vetted volunteer drivers and track deliveries from start to finish.",
+      "View real community totals to understand which supplies are most needed right now.",
     ],
-    accessNote: "Manages verification, assignment workflows, and operational reporting.",
+    accessNote: "Coordinators oversee verification, volunteer assignment, and neighborhood outreach.",
   },
 ];
 
 const LIFECYCLE = [
   {
     status: "pending" as const,
-    title: "1. Intake",
+    title: "1. Request Shared",
     description:
-      "A requester submits items, description, and approximate neighborhood. Advisory AI can help structure the draft.",
+      "A neighbor shares the items they need and their general neighborhood, with exact delivery details kept private.",
   },
   {
     status: "verified" as const,
-    title: "2. Verification",
+    title: "2. Coordinator Review",
     description:
-      "A human coordinator reviews the details, confirms the request, and prepares it for donor pledges.",
+      "A local coordinator reviews and confirms the need so donors can pledge matching supplies with confidence.",
   },
   {
     status: "assigned" as const,
-    title: "3. Assignment",
+    title: "3. Volunteer Assigned",
     description:
-      "An approved volunteer is assigned. Only that volunteer receives the private delivery details.",
+      "A verified volunteer driver is matched to the trip and receives the private delivery details.",
   },
   {
     status: "delivered" as const,
-    title: "4. Delivery",
+    title: "4. Delivered Safely",
     description:
-      "Items reach the household safely and the status is updated to Delivered for community transparency.",
+      "Supplies reach the household safely and the request is marked Delivered.",
   },
 ];
 
@@ -113,24 +113,28 @@ export function HowItWorksPage() {
 
   return (
     <div className="bg-background">
-      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Header */}
-        <section className="max-w-3xl space-y-3">
+      {/* Warm Header Band */}
+      <section className="border-b border-border bg-peach/45">
+        <div className="mx-auto max-w-6xl space-y-3 px-4 py-10 sm:px-6 lg:px-8">
           <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
             How WarmthLink Works
           </h1>
-          <p className="text-base leading-relaxed text-slate sm:text-lg">
-            WarmthLink brings structure, privacy, and human oversight to local aid coordination —
-            moving requests clearly from intake to safe delivery.
+          <p className="max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
+            WarmthLink makes it simple, respectful, and safe for neighbors to ask for help, donate
+            supplies, and deliver essentials together.
           </p>
-        </section>
+        </div>
+      </section>
 
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Request Lifecycle */}
         <section className="space-y-5">
           <div className="space-y-1">
-            <h2 className="font-heading text-2xl font-bold text-navy">Request Lifecycle</h2>
+            <h2 className="font-heading text-2xl font-bold text-navy">
+              Four Simple Steps From Need to Delivery
+            </h2>
             <p className="text-sm text-slate">
-              Every aid request moves through four transparent stages.
+              Every request moves transparently through four clear stages.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -149,17 +153,19 @@ export function HowItWorksPage() {
         </section>
 
         {/* Role Selector */}
-        <section id="roles" className="space-y-5 scroll-mt-8">
+        <section id="roles" className="scroll-mt-8 space-y-5">
           <div className="space-y-1">
-            <h2 className="font-heading text-2xl font-bold text-navy">Four Coordinated Roles</h2>
+            <h2 className="font-heading text-2xl font-bold text-navy">
+              Built for Everyone in Your Community
+            </h2>
             <p className="text-sm text-slate">
-              Select a role to see how responsibilities and data access are separated.
+              Choose a role below to see how WarmthLink helps you do your part.
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="WarmthLink user roles"
+            aria-label="WarmthLink community roles"
             className="flex flex-wrap gap-2"
           >
             {ROLE_GUIDES.map((guide) => {
@@ -173,7 +179,7 @@ export function HowItWorksPage() {
                   aria-selected={isSelected}
                   onClick={() => setActiveRole(guide.role)}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
                     isSelected
                       ? "border-coral bg-coral text-white shadow-xs"
                       : "border-border bg-card text-navy hover:bg-peach"
@@ -211,32 +217,33 @@ export function HowItWorksPage() {
               </ol>
 
               <div className="rounded-lg border border-border bg-mist/60 px-4 py-3 text-xs leading-relaxed text-navy">
-                <strong className="font-semibold">Access boundary: </strong>
+                <strong className="font-semibold">Privacy guarantee: </strong>
                 {currentGuide.accessNote}
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Advisory AI Note */}
+        {/* Human Oversight Note */}
         <section className="rounded-lg border border-amber/40 bg-peach/45 p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl space-y-2">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-navy">
                 <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
-                <span>How Advisory AI Is Used</span>
+                <span>Human-Led Review</span>
               </div>
               <h2 className="font-heading text-xl font-bold text-navy">
-                AI helps organize — people always decide
+                Helpful suggestions—real people always decide
               </h2>
               <p className="text-sm leading-relaxed text-slate">
-                When enabled, WarmthLink uses AI strictly for advisory parsing, translation, and
-                urgency suggestions. It never approves, rejects, or allocates aid on its own.
+                WarmthLink offers optional writing and priority suggestions to help organize
+                requests faster. No automated tool ever approves, rejects, or prioritizes a neighbor
+                without a coordinator&apos;s review.
               </p>
             </div>
-            <div className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-3.5 md:items-end shrink-0">
+            <div className="flex shrink-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3.5 md:items-end">
               <span className="text-[11px] font-medium uppercase tracking-wide text-slate">
-                Example Badge Format
+                Example Priority Tag
               </span>
               <UrgencyBadge urgency="high" />
             </div>
@@ -247,12 +254,12 @@ export function HowItWorksPage() {
         <section className="flex flex-wrap items-center gap-3 pb-4">
           <Button asChild size="lg">
             <Link to="/browse">
-              <span>Browse Open Requests</span>
+              <span>Browse Community Needs</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link to="/privacy">Read Privacy & Safety</Link>
+            <Link to="/privacy">Read Privacy &amp; Safety</Link>
           </Button>
         </section>
       </div>
