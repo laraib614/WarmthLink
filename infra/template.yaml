@@ -1,0 +1,396 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  WarmthLink Serverless Backend ($0 / AWS Free-Tier Architecture)
+  API Gateway HTTP API + Cognito JWT Auth + Lambda (Python 3.12 arm64) + DynamoDB (<=25 RCU/WCU) + Private S3 + SSM
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - prod
+  FrontendOrigin:
+    Type: String
+    Default: https://main.amplifyapp.com
+    Description: Deployed AWS Amplify frontend origin for CORS
+  GroqSsmParamName:
+    Type: String
+    Default: /warmthlink/prod/groq-api-key
+    Description: SSM Parameter Store Standard SecureString name for GROQ_API_KEY
+
+Globals:
+  Function:
+    Timeout: 20
+    MemorySize: 256
+    Runtime: python3.12
+    Architectures:
+      - arm64
+
+Resources:
+  # ============================================================================
+  # 1. Amazon Cognito User Pool & 4 RBAC Groups (No Advanced Security)
+  # ============================================================================
+  CognitoUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub warmthlink-users-${EnvironmentName}
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: name
+          AttributeDataType: String
+          Required: false
+          Mutable: true
+
+  CognitoUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub warmthlink-web-${EnvironmentName}
+      UserPoolId: !Ref CognitoUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
+      PreventUserExistenceErrors: ENABLED
+
+  RequesterGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: requester
+      UserPoolId: !Ref CognitoUserPool
+      Description: People requesting winter assistance
+
+  DonorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: donor
+      UserPoolId: !Ref CognitoUserPool
+      Description: Individuals or organizations pledging donations
+
+  VolunteerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: volunteer
+      UserPoolId: !Ref CognitoUserPool
+      Description: Verified volunteers authorized to view assigned delivery addresses
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: admin
+      UserPoolId: !Ref CognitoUserPool
+      Description: NGO / Platform administrators
+
+  # ============================================================================
+  # 2. Amazon DynamoDB Tables (Total Provisioned: 18 RCU / 18 WCU <= 25 Free Tier)
+  # ============================================================================
+  AidRequestsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub warmthlink-aid-requests-${EnvironmentName}
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: category
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: StatusCreatedAtIndex
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+          ProvisionedThroughput:
+            ReadCapacityUnits: 3
+            WriteCapacityUnits: 3
+        - IndexName: CategoryCreatedAtIndex
+          KeySchema:
+            - AttributeName: category
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+          ProvisionedThroughput:
+            ReadCapacityUnits: 3
+            WriteCapacityUnits: 3
+
+  PledgesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub warmthlink-pledges-${EnvironmentName}
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 3
+        WriteCapacityUnits: 3
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: requestId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: RequestIdIndex
+          KeySchema:
+            - AttributeName: requestId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+          ProvisionedThroughput:
+            ReadCapacityUnits: 2
+            WriteCapacityUnits: 2
+
+  RateLimitsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub warmthlink-rate-limits-${EnvironmentName}
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 2
+        WriteCapacityUnits: 2
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # ============================================================================
+  # 3. Private Amazon S3 Bucket (Restricted CORS + 7-day temp upload expiration)
+  # ============================================================================
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub warmthlink-uploads-${EnvironmentName}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - '*'
+            AllowedMethods:
+              - PUT
+              - GET
+              - HEAD
+            AllowedOrigins:
+              - http://localhost:5173
+              - !Ref FrontendOrigin
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireTempUploadsAfter7Days
+            Prefix: uploads/
+            Status: Enabled
+            ExpirationInDays: 7
+
+  # ============================================================================
+  # 4. API Gateway HTTP API (v2) with Cognito JWT Authorizer & Stage Throttling
+  # ============================================================================
+  WarmthLinkHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 40
+        ThrottlingRateLimit: 20
+      CorsConfiguration:
+        AllowOrigins:
+          - http://localhost:5173
+          - !Ref FrontendOrigin
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+      Auth:
+        Authorizers:
+          CognitoJwtAuthorizer:
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${CognitoUserPool}
+              audience:
+                - !Ref CognitoUserPoolClient
+            IdentitySource: $request.header.Authorization
+
+  # ============================================================================
+  # 5. AWS Lambda (FastAPI + Mangum) & CloudWatch 7-Day Log Retention
+  # ============================================================================
+  WarmthLinkBackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub warmthlink-api-${EnvironmentName}
+      CodeUri: ../backend/
+      Handler: app.main.handler
+      Environment:
+        Variables:
+          ENV: !Ref EnvironmentName
+          DYNAMODB_REQUESTS_TABLE: !Ref AidRequestsTable
+          DYNAMODB_PLEDGES_TABLE: !Ref PledgesTable
+          DYNAMODB_RATE_LIMITS_TABLE: !Ref RateLimitsTable
+          S3_UPLOADS_BUCKET: !Ref UploadsBucket
+          S3_PRESIGN_EXPIRES_SECONDS: '60'
+          CORS_ORIGINS: !Sub http://localhost:5173,${FrontendOrigin}
+          GROQ_SSM_PARAM_NAME: !Ref GroqSsmParamName
+          GROQ_MODEL: llama-3.1-8b-instant
+          GROQ_TIMEOUT_SECONDS: '12'
+          AI_DAILY_RATE_LIMIT: '20'
+          COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+          COGNITO_CLIENT_ID: !Ref CognitoUserPoolClient
+          NOMINATIM_USER_AGENT: WarmthLink/1.0 (community-aid-coordination)
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AidRequestsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PledgesTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RateLimitsTable
+        - S3WritePolicy:
+            BucketName: !Ref UploadsBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GroqSsmParamName}
+      Events:
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/health
+            Method: GET
+        ListRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests
+            Method: GET
+        GetRequestDetail:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests/{id}
+            Method: GET
+        GetStats:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/stats
+            Method: GET
+        CreateRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        UpdateRequestStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests/{id}/status
+            Method: PATCH
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        CreatePledge:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests/{id}/pledge
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        PresignUpload:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/uploads/presign
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        AiParse:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/ai/parse
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        AiTranslate:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/ai/translate
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        GeocodeProxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/geocode
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+
+  WarmthLinkBackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${WarmthLinkBackendFunction}
+      RetentionInDays: 7
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for API Gateway HTTP API (share as VITE_API_BASE_URL)
+    Value: !Sub https://${WarmthLinkHttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  CognitoUserPoolId:
+    Description: Cognito User Pool ID (share as VITE_COGNITO_USER_POOL_ID)
+    Value: !Ref CognitoUserPool
+  CognitoClientId:
+    Description: Cognito User Pool App Client ID (share as VITE_COGNITO_CLIENT_ID)
+    Value: !Ref CognitoUserPoolClient
+  AwsRegion:
+    Description: Deployed AWS Region (share as VITE_AWS_REGION)
+    Value: !Ref AWS::Region
+  UploadsBucketName:
+    Description: Private S3 Uploads Bucket Name
+    Value: !Ref UploadsBucket
