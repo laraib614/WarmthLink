@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ExternalLink, HeartHandshake, Map as MapIcon, SearchX } from "lucide-react";
+import {
+  ExternalLink,
+  HeartHandshake,
+  LayoutGrid,
+  Map as MapIcon,
+  SearchX,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useRequests } from "@/hooks/useRequests";
@@ -7,7 +13,6 @@ import { useCreatePledge } from "@/hooks/useCreatePledge";
 import type { PublicAidRequest, RequestFiltersState } from "@/types/warmthlink";
 import { PledgeFormModal } from "@/components/forms/PledgeFormModal";
 import { PrivacyAreaMap } from "@/components/map/PrivacyAreaMap";
-import { CategorySummaryChart } from "@/components/shared/CategorySummaryChart";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
@@ -22,13 +27,14 @@ const DEFAULT_FILTERS: RequestFiltersState = {
   urgency: "all",
 };
 
+type ViewMode = "grid" | "map";
+
 export function BrowseRequestsPage() {
   const navigate = useNavigate();
   const [filters, setFilters] = useState<RequestFiltersState>(DEFAULT_FILTERS);
   const [selectedRequest, setSelectedRequest] = useState<PublicAidRequest | null>(null);
   const [pledgeTarget, setPledgeTarget] = useState<PublicAidRequest | null>(null);
-  const [showSummary, setShowSummary] = useState(false);
-  const [showMap, setShowMap] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
 
   const { data, isLoading, isError, error, refetch } = useRequests(filters);
   const createPledge = useCreatePledge();
@@ -49,7 +55,7 @@ export function BrowseRequestsPage() {
     <div className="bg-background">
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-navy">
               Community Needs
             </h1>
@@ -58,33 +64,31 @@ export function BrowseRequestsPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2 self-start md:self-auto">
+          <div
+            className="inline-flex self-start rounded-lg border border-border bg-card p-1 md:self-auto"
+            role="group"
+            aria-label="View mode"
+          >
             <Button
               type="button"
-              variant={showMap ? "secondary" : "outline"}
-              onClick={() => setShowMap((prev) => !prev)}
+              size="sm"
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              onClick={() => setViewMode("grid")}
             >
-              <MapIcon className="h-4 w-4" aria-hidden="true" />
-              {showMap ? "Hide area map" : "Show area map"}
+              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+              <span>Cards</span>
             </Button>
             <Button
               type="button"
-              variant={showSummary ? "secondary" : "outline"}
-              onClick={() => setShowSummary((prev) => !prev)}
+              size="sm"
+              variant={viewMode === "map" ? "default" : "ghost"}
+              onClick={() => setViewMode("map")}
             >
-              {showSummary ? "Hide category chart" : "Show category chart"}
+              <MapIcon className="h-4 w-4" aria-hidden="true" />
+              <span>Map</span>
             </Button>
           </div>
         </div>
-
-        {showMap && !isLoading && !isError && (
-          <PrivacyAreaMap
-            requests={requests}
-            onSelectRequest={(requestId) => navigate(`/requests/${requestId}`)}
-          />
-        )}
-
-        {showSummary && <CategorySummaryChart />}
 
         <RequestFilters
           filters={filters}
@@ -105,21 +109,27 @@ export function BrowseRequestsPage() {
             message={
               error instanceof Error
                 ? error.message
-                : "An unexpected error occurred while fetching public aid requests."
+                : "An unexpected error occurred while fetching community requests."
             }
             onRetry={() => void refetch()}
           />
         ) : requests.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            title={hasActiveFilters ? "No matching requests found" : "No aid requests posted yet"}
+            title={hasActiveFilters ? "No matching requests found" : "No requests posted yet"}
             description={
               hasActiveFilters
-                ? "Try clearing your search term or widening the category, status, or urgency filters."
-                : "When community members submit requests, they will appear here for review and support."
+                ? "Try clearing your search term or adjusting the filters above."
+                : "When neighbors submit requests, they will appear here for community support."
             }
             actionLabel={hasActiveFilters ? "Reset filters" : undefined}
             onAction={hasActiveFilters ? handleResetFilters : undefined}
+          />
+        ) : viewMode === "map" ? (
+          <PrivacyAreaMap
+            requests={requests}
+            heightClassName="h-[460px]"
+            onSelectRequest={(requestId) => navigate(`/requests/${requestId}`)}
           />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -136,7 +146,7 @@ export function BrowseRequestsPage() {
                       onClick={() => handleOpenPledge(request)}
                     >
                       <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Pledge</span>
+                      <span>Offer Help</span>
                     </Button>
                   ) : undefined
                 }

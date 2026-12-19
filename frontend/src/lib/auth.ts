@@ -209,16 +209,16 @@ export async function signOutFromCognito(): Promise<void> {
 }
 
 export function createDevDemoUser(role: UserRole): AuthUser {
-  const labelMap: Record<UserRole, string> = {
-    requester: "Demo Requester",
-    donor: "Demo Donor",
-    volunteer: "Demo Volunteer",
-    admin: "Demo NGO Admin",
+  const profileMap: Record<UserRole, { name: string; email: string }> = {
+    requester: { name: "Sarah Al-Mansoor", email: "sarah@community.warmthlink.org" },
+    donor: { name: "Daniel Okafor", email: "daniel@community.warmthlink.org" },
+    volunteer: { name: "Amina Patel", email: "amina@community.warmthlink.org" },
+    admin: { name: "Priya Nair", email: "priya@community.warmthlink.org" },
   };
   return {
     sub: `dev-${role}-001`,
-    email: `${role}@demo.warmthlink.local`,
-    name: labelMap[role],
+    email: profileMap[role].email,
+    name: profileMap[role].name,
     roles: [role],
     primaryRole: role,
     authMode: "dev-demo",

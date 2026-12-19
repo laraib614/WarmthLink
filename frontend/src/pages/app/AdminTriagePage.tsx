@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
 import { useStats } from "@/hooks/useStats";
 import { useUpdateRequestStatus } from "@/hooks/useUpdateRequestStatus";
@@ -42,6 +43,7 @@ const VERIFIED_VOLUNTEERS = [
 ];
 
 export function AdminTriagePage() {
+  const { isCognitoConfigured } = useAuth();
   const requestsQuery = useRequests();
   const statsQuery = useStats();
   const updateStatusMutation = useUpdateRequestStatus();
@@ -85,7 +87,8 @@ export function AdminTriagePage() {
     setFeedback(null);
     setActionError(null);
 
-    const picked = selectedVolunteers[request.id] ?? VERIFIED_VOLUNTEERS[0].id;
+    const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
+    const picked = selectedVolunteers[request.id] ?? defaultPick;
     const volunteerId =
       picked === "__custom__" ? (customVolunteerIds[request.id] ?? "").trim() : picked;
 
@@ -263,7 +266,8 @@ export function AdminTriagePage() {
               />
             ) : (
               filteredItems.map((request) => {
-                const selectedVal = selectedVolunteers[request.id] ?? VERIFIED_VOLUNTEERS[0].id;
+                const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
+                const selectedVal = selectedVolunteers[request.id] ?? defaultPick;
                 return (
                   <div
                     key={request.id}
