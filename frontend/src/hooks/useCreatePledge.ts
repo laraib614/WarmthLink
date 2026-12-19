@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/apiClient";
+import { envConfig } from "@/lib/env";
 import type { CreatePledgePayload } from "@/types/warmthlink";
 
 export function useCreatePledge() {
@@ -6,11 +8,25 @@ export function useCreatePledge() {
 
   return useMutation<{ ok: true; requestId: string }, Error, CreatePledgePayload>({
     mutationFn: async (payload) => {
-      // Stubbed until live POST /api/requests/:id/pledge endpoint is wired
+      if (envConfig.useMockApi) {
+        return { ok: true, requestId: payload.requestId };
+      }
+
+      await apiRequest(`/api/requests/${encodeURIComponent(payload.requestId)}/pledge`, {
+        method: "POST",
+        body: {
+          message: payload.message,
+          offeredItems: payload.offeredItems,
+          estimatedDropoffWindow: payload.estimatedDropoffWindow,
+        },
+        requireAuth: true,
+      });
+
       return { ok: true, requestId: payload.requestId };
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["requests"] });
+      void queryClient.invalidateQueries({ queryKey: ["request", variables.requestId] });
     },
   });
 }

@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { MOCK_REQUESTS } from "@/lib/mockData";
+import { apiRequest } from "@/lib/apiClient";
+import { envConfig } from "@/lib/env";
+import { listMockPublicRequests } from "@/lib/mockData";
 import type { PublicAidRequest, RequestFiltersState } from "@/types/warmthlink";
 
 function filterMockRequests(
@@ -33,9 +35,20 @@ function filterMockRequests(
 export function useRequests(filters?: RequestFiltersState) {
   return useQuery<{ items: PublicAidRequest[] }>({
     queryKey: ["requests", filters ?? {}],
-    queryFn: async () => {
-      // Stubbed with mock data until live API Gateway endpoint is wired
-      return { items: filterMockRequests(MOCK_REQUESTS, filters) };
+    queryFn: async ({ signal }) => {
+      if (envConfig.useMockApi) {
+        return { items: filterMockRequests(listMockPublicRequests(), filters) };
+      }
+
+      return apiRequest<{ items: PublicAidRequest[] }>("/api/requests", {
+        query: {
+          category: filters?.category && filters.category !== "all" ? filters.category : undefined,
+          status: filters?.status && filters.status !== "all" ? filters.status : undefined,
+          urgency: filters?.urgency && filters.urgency !== "all" ? filters.urgency : undefined,
+          search: filters?.search?.trim() || undefined,
+        },
+        signal,
+      });
     },
   });
 }

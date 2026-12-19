@@ -33,7 +33,9 @@ export interface DeliveryDetails {
 }
 
 export interface AidRequestDetail extends PublicAidRequest {
+  requesterId?: string;
   assignedVolunteerId?: string;
+  attachmentKey?: string;
   deliveryDetails?: DeliveryDetails;
 }
 
@@ -54,6 +56,7 @@ export interface CreateAidRequestPayload {
   approxLat?: number;
   approxLng?: number;
   exactAddress?: string;
+  contactNotes?: string;
   attachmentKey?: string;
 }
 
@@ -64,8 +67,51 @@ export interface CreatePledgePayload {
   estimatedDropoffWindow: string;
 }
 
+export interface UpdateRequestStatusPayload {
+  requestId: string;
+  status: RequestStatus;
+  assignedVolunteerId?: string;
+}
+
 export interface StatsResponse {
   byCategory: { category: AidCategory; count: number }[];
   byStatus: { status: RequestStatus; count: number }[];
   totalRequests: number;
+}
+
+export interface AiParseRequest {
+  text: string;
+  targetLanguage?: string;
+}
+
+export interface AiParseResponse {
+  title: string;
+  category: AidCategory;
+  items: string[];
+  urgencyAdvisory: UrgencyLevel;
+  summary: string;
+  detectedLanguage: string;
+  advisory: true;
+}
+
+export interface GeocodeRequest {
+  query: string;
+}
+
+export interface GeocodeResponse {
+  approxLat: number;
+  approxLng: number;
+  displayName: string;
+}
+
+export interface PresignUploadRequest {
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export interface PresignUploadResponse {
+  uploadUrl: string;
+  fileKey: string;
+  expiresIn: number;
 }

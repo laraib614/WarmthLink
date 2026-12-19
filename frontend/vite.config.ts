@@ -10,4 +10,16 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "query-forms": ["@tanstack/react-query", "react-hook-form", "@hookform/resolvers", "zod"],
+          "maps-vendor": ["leaflet", "react-leaflet"],
+          "cognito-vendor": ["amazon-cognito-identity-js"],
+        },
+      },
+    },
+  },
 });
