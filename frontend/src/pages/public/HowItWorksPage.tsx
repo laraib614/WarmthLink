@@ -214,32 +214,30 @@ export function HowItWorksPage() {
         </section>
 
         {/* Clean Action Banner */}
-        <section className="rounded-xl bg-navy p-6 text-white sm:p-8">
+        <section className="border-t-2 border-t-coral bg-mist p-6 text-navy sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl space-y-2">
-              <h2 className="font-heading text-xl font-bold sm:text-2xl">
+              <h2 className="font-heading text-xl font-bold text-navy sm:text-2xl">
                 Ready to get involved?
               </h2>
-              <p className="text-sm leading-relaxed text-white/80">
+              <p className="text-sm leading-relaxed text-slate">
                 Every request on WarmthLink is reviewed by local coordinators before delivery so
                 neighbors receive the right help safely.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-5 shrink-0">
               <Button asChild size="lg">
                 <Link to="/browse">
                   <span>Browse Community Needs</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              <Link
+                to="/privacy"
+                className="text-sm font-semibold text-navy underline-offset-4 transition-colors hover:text-coral hover:underline"
               >
-                <Link to="/privacy">Privacy &amp; Safety</Link>
-              </Button>
+                Privacy &amp; Safety
+              </Link>
             </div>
           </div>
         </section>

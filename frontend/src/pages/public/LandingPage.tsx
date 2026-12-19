@@ -255,14 +255,14 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
         </div>
       </section>
 
-      {/* Inviting Closing Call-to-Action */}
-      <section className="bg-navy py-14 text-white">
+      {/* Inviting Closing Call-to-Action (Visually separated from the Midnight Blue Footer) */}
+      <section className="border-t border-border bg-mist py-14 text-navy">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div className="max-w-xl space-y-2">
-            <h2 className="font-heading text-2xl font-bold sm:text-3xl">
+            <h2 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
               A warm coat or grocery bag can change someone&apos;s week.
             </h2>
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="text-sm leading-relaxed text-slate sm:text-base">
               Join neighbors helping neighbors with dignity, privacy, and local care.
             </p>
           </div>
@@ -275,7 +275,7 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
             </Button>
             <Link
               to="/login"
-              className="text-sm font-semibold text-white/90 underline-offset-4 transition-colors hover:text-amber hover:underline"
+              className="text-sm font-semibold text-navy underline-offset-4 transition-colors hover:text-coral hover:underline"
             >
               Sign In
             </Link>
