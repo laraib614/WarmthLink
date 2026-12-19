@@ -48,7 +48,7 @@ export function PrivacyAreaMap({
   return (
     <div className="space-y-2">
       <div
-        className={`relative w-full overflow-hidden rounded-lg border border-border bg-mist ${heightClassName}`}
+        className={`relative w-full overflow-hidden rounded-xl border border-border/80 bg-mist shadow-xs ${heightClassName}`}
         aria-label="Community aid approximate area map"
       >
         <MapContainer

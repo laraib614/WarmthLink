@@ -228,26 +228,41 @@ export function DashboardPage() {
             What would you like to do?
           </h2>
 
-          <div className="grid gap-8 md:grid-cols-3">
-            {meta.actions.map((action) => {
+          <div className="grid gap-5 md:grid-cols-3">
+            {meta.actions.map((action, index) => {
               const Icon = action.icon;
+              const isPrimary = index === 0;
               return (
-                <div key={action.title} className="flex flex-col justify-between space-y-4">
-                  <div className="space-y-2.5">
-                    <Icon className="h-5 w-5 text-coral" aria-hidden="true" />
-                    <h3 className="font-heading text-base font-bold text-navy">{action.title}</h3>
+                <Link
+                  key={action.title}
+                  to={action.to}
+                  className={`group flex flex-col justify-between gap-5 rounded-xl border p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    isPrimary
+                      ? "border-coral/35 bg-card"
+                      : "border-border/80 bg-card hover:border-coral/40"
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                        isPrimary ? "bg-coral text-white" : "bg-mist text-navy"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-heading text-base font-bold text-navy group-hover:text-coral">
+                      {action.title}
+                    </h3>
                     <p className="text-sm leading-relaxed text-slate">{action.description}</p>
                   </div>
-                  <div>
-                    <Link
-                      to={action.to}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-coral"
-                    >
-                      <span>{action.cta}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy group-hover:text-coral">
+                    <span>{action.cta}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
               );
             })}
           </div>
@@ -276,7 +291,7 @@ export function DashboardPage() {
           ) : recentRequests.length === 0 ? (
             <p className="py-6 text-sm text-slate">No requests have been submitted yet.</p>
           ) : (
-            <div className="divide-y divide-border bg-card">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
               {recentRequests.map((req) => (
                 <div
                   key={req.id}

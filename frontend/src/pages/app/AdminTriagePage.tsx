@@ -248,7 +248,7 @@ export function AdminTriagePage() {
               onAction={activeTab !== "all" ? () => setActiveTab("all") : undefined}
             />
           ) : (
-            <div className="divide-y divide-border bg-card">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
               {filteredItems.map((request) => {
                 const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
                 const selectedVal = selectedVolunteers[request.id] ?? defaultPick;

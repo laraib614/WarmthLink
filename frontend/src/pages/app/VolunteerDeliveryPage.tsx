@@ -84,11 +84,11 @@ export function VolunteerDeliveryPage() {
               description="When a local coordinator assigns a verified delivery to you, it will appear here."
             />
           ) : (
-            <div className="divide-y divide-border bg-card">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
               {assignedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between gap-4 border-l-2 border-l-coral px-5 py-5 md:flex-row md:items-center"
+                  className="flex flex-col justify-between gap-4 border-l-4 border-l-coral px-5 py-5 md:flex-row md:items-center"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-3">
@@ -146,7 +146,7 @@ export function VolunteerDeliveryPage() {
           ) : deliveredItems.length === 0 ? (
             <p className="text-sm text-slate">No completed deliveries recorded yet.</p>
           ) : (
-            <div className="divide-y divide-border border-t border-border">
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card px-5 shadow-xs">
               {deliveredItems.map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div>

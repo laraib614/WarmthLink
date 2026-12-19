@@ -62,7 +62,10 @@ export function RequestFilters({
   return (
     <section
       aria-label="Filter aid requests"
-      className={cn("border-b border-border pb-5", className)}
+      className={cn(
+        "rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:p-5",
+        className
+      )}
     >
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-navy">

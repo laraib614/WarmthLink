@@ -122,7 +122,7 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-sm shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md">
               <img
                 src="/hero-warmth.jpg"
                 alt="Neighbors packing folded winter blankets, coats, and fresh groceries into a woven basket on a sunny porch"
@@ -207,26 +207,34 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
             </p>
           </div>
 
-          <div className="grid gap-10 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
             {WAYS_TO_HELP.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="flex flex-col justify-between space-y-5">
+                <Link
+                  key={item.title}
+                  to={item.to}
+                  className="group flex flex-col justify-between gap-6 rounded-xl border border-border/70 bg-cream/65 p-6 transition-all hover:-translate-y-0.5 hover:border-coral/40 hover:bg-card hover:shadow-md"
+                >
                   <div className="space-y-3">
-                    <Icon className="h-6 w-6 text-coral" aria-hidden="true" />
-                    <h3 className="font-heading text-lg font-bold text-navy">{item.title}</h3>
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.iconBg}`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="font-heading text-lg font-bold text-navy group-hover:text-coral">
+                      {item.title}
+                    </h3>
                     <p className="text-sm leading-relaxed text-slate">{item.description}</p>
                   </div>
-                  <div>
-                    <Link
-                      to={item.to}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-coral"
-                    >
-                      <span>{item.cta}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy group-hover:text-coral">
+                    <span>{item.cta}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
               );
             })}
           </div>

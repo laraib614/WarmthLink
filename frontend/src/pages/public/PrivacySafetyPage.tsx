@@ -82,7 +82,7 @@ export function PrivacySafetyPage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            <Card className="border-border bg-card">
+            <Card className="overflow-hidden border-border/80 bg-card">
               <CardHeader className="border-b border-border/70 bg-mist/50">
                 <CardTitle className="flex items-center gap-2 text-lg text-navy">
                   <MapPin className="h-5 w-5 text-coral" aria-hidden="true" />
@@ -118,7 +118,7 @@ export function PrivacySafetyPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-border bg-card">
+            <Card className="overflow-hidden border-border/80 bg-card">
               <CardHeader className="border-b border-border/70 bg-peach/50">
                 <CardTitle className="flex items-center gap-2 text-lg text-navy">
                   <EyeOff className="h-5 w-5 text-navy" aria-hidden="true" />
@@ -153,14 +153,19 @@ export function PrivacySafetyPage() {
         </section>
 
         {/* Detailed Commitments */}
-        <section className="space-y-6">
+        <section className="space-y-5">
           <h2 className="font-heading text-2xl font-bold text-navy">Our Safety Promises</h2>
-          <div className="grid gap-x-8 gap-y-8 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COMMITMENTS.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="space-y-2.5">
-                  <Icon className="h-5 w-5 text-coral" aria-hidden="true" />
+                <div
+                  key={item.title}
+                  className="space-y-3 rounded-xl border border-border/80 bg-card p-5 shadow-xs"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-coral/10 text-coral">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
                   <h3 className="font-heading text-base font-bold text-navy">{item.title}</h3>
                   <p className="text-sm leading-relaxed text-slate">{item.description}</p>
                 </div>
@@ -170,7 +175,7 @@ export function PrivacySafetyPage() {
         </section>
 
         {/* Safety Notice */}
-        <section className="rounded-lg border border-warning/30 bg-warning/10 p-5 text-sm leading-relaxed text-navy">
+        <section className="rounded-xl border border-warning/30 bg-warning/10 p-5 text-sm leading-relaxed text-navy">
           <strong className="font-heading font-semibold">Emergency notice: </strong>
           WarmthLink connects neighbors with essential supplies and is not an emergency response
           line. If someone is in immediate danger or facing a medical emergency, please contact

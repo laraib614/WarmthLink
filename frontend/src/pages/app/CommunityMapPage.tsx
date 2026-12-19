@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, MapPin, PlusCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, MapPin, PlusCircle } from "lucide-react";
 import { PrivacyAreaMap } from "@/components/map/PrivacyAreaMap";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
@@ -76,7 +76,10 @@ export function CommunityMapPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {requests.map((req) => (
-              <Card key={req.id} className="flex flex-col justify-between">
+              <Card
+                key={req.id}
+                className="flex flex-col justify-between transition-all hover:border-coral/45 hover:shadow-md"
+              >
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge status={req.status} />
@@ -90,9 +93,13 @@ export function CommunityMapPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="line-clamp-2 text-sm text-muted-foreground">{req.description}</p>
-                  <Button asChild variant="outline" size="sm">
-                    <Link to={`/requests/${req.id}`}>View Details</Link>
-                  </Button>
+                  <Link
+                    to={`/requests/${req.id}`}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-navy transition-colors hover:text-coral"
+                  >
+                    <span>View details</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </CardContent>
               </Card>
             ))}

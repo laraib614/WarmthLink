@@ -31,7 +31,7 @@ export function RequestCard({ request, onSelect, actionSlot, className }: Reques
   return (
     <article
       className={cn(
-        "group flex h-full flex-col border-t-2 border-t-navy/15 bg-card p-5 transition-colors hover:border-t-coral",
+        "group flex h-full flex-col rounded-xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-coral/45 hover:shadow-md",
         className
       )}
     >

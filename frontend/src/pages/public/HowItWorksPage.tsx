@@ -186,7 +186,10 @@ export function HowItWorksPage() {
             })}
           </div>
 
-          <div className="bg-card p-6 sm:p-8" role="tabpanel">
+          <div
+            className="rounded-xl border border-border/80 bg-card p-6 shadow-xs sm:p-8"
+            role="tabpanel"
+          >
             <div className="flex items-start gap-3 border-b border-border pb-5">
               <ActiveIcon className="mt-1 h-5 w-5 shrink-0 text-coral" aria-hidden="true" />
               <div>
@@ -214,7 +217,7 @@ export function HowItWorksPage() {
         </section>
 
         {/* Clean Action Banner */}
-        <section className="border-t-2 border-t-coral bg-mist p-6 text-navy sm:p-8">
+        <section className="rounded-2xl border border-border/80 bg-mist p-6 text-navy shadow-xs sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl space-y-2">
               <h2 className="font-heading text-xl font-bold text-navy sm:text-2xl">

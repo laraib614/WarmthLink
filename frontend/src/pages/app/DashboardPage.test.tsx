@@ -49,6 +49,6 @@ describe("DashboardPage & workspace navigation", () => {
     );
 
     expect(await screen.findByText(/Open Coordinator Desk/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Coordinator Desk/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Coordinator Desk$/i })).toBeInTheDocument();
   });
 });
