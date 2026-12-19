@@ -3,8 +3,8 @@ import {
   ArrowRight,
   ClipboardList,
   HeartHandshake,
+  Lock,
   ShieldCheck,
-  Sparkles,
   Truck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,7 +13,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/warmthlink";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 
 interface RoleGuide {
   role: UserRole;
@@ -216,51 +215,43 @@ export function HowItWorksPage() {
                 ))}
               </ol>
 
-              <div className="rounded-lg border border-border bg-mist/60 px-4 py-3 text-xs leading-relaxed text-navy">
-                <strong className="font-semibold">Privacy guarantee: </strong>
-                {currentGuide.accessNote}
+              <div className="flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-slate">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+                <span>{currentGuide.accessNote}</span>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Human Oversight Note */}
-        <section className="rounded-lg border border-amber/40 bg-peach/45 p-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-navy">
-                <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
-                <span>Human-Led Review</span>
-              </div>
-              <h2 className="font-heading text-xl font-bold text-navy">
-                Helpful suggestions—real people always decide
+        {/* Clean Action Banner */}
+        <section className="rounded-xl bg-navy p-6 text-white sm:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl space-y-2">
+              <h2 className="font-heading text-xl font-bold sm:text-2xl">
+                Ready to get involved?
               </h2>
-              <p className="text-sm leading-relaxed text-slate">
-                WarmthLink offers optional writing and priority suggestions to help organize
-                requests faster. No automated tool ever approves, rejects, or prioritizes a neighbor
-                without a coordinator&apos;s review.
+              <p className="text-sm leading-relaxed text-white/80">
+                Every request on WarmthLink is reviewed by local coordinators before delivery so
+                neighbors receive the right help safely.
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-start gap-2 rounded-lg border border-border bg-card p-3.5 md:items-end">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-slate">
-                Example Priority Tag
-              </span>
-              <UrgencyBadge urgency="high" />
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Button asChild size="lg">
+                <Link to="/browse">
+                  <span>Browse Community Needs</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
+                <Link to="/privacy">Privacy &amp; Safety</Link>
+              </Button>
             </div>
           </div>
-        </section>
-
-        {/* Bottom CTAs */}
-        <section className="flex flex-wrap items-center gap-3 pb-4">
-          <Button asChild size="lg">
-            <Link to="/browse">
-              <span>Browse Community Needs</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link to="/privacy">Read Privacy &amp; Safety</Link>
-          </Button>
         </section>
       </div>
     </div>

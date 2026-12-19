@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  Check,
   EyeOff,
   FileLock2,
   KeyRound,
@@ -7,6 +8,7 @@ import {
   ScrollText,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -90,12 +92,29 @@ export function PrivacySafetyPage() {
                   Just enough information to offer matching supplies safely.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2.5 pt-5 text-sm text-navy">
-                <p>✓ Request title, brief description, and needed items</p>
-                <p>✓ Category, current progress, and suggested priority</p>
-                <p>✓ General neighborhood name and shaded area on the map</p>
-                <p className="font-medium text-danger">✗ Exact street address or apartment number</p>
-                <p className="font-medium text-danger">✗ Private drop-off notes or personal details</p>
+              <CardContent className="pt-5">
+                <ul className="space-y-3 text-sm text-navy">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>Request title, brief description, and needed items</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>Category, current progress, and priority level</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>General neighborhood name and shaded area on the map</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-danger">
+                    <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="font-medium">Exact street address or apartment number</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-danger">
+                    <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="font-medium">Private drop-off notes or personal details</span>
+                  </li>
+                </ul>
               </CardContent>
             </Card>
 
@@ -109,11 +128,25 @@ export function PrivacySafetyPage() {
                   Unlocked only after a coordinator verifies the need and assigns a driver.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2.5 pt-5 text-sm text-navy">
-                <p>✓ The items requested so the right supplies arrive</p>
-                <p>✓ Confirmation that they are the assigned driver for this trip</p>
-                <p>✓ Your exact delivery address (hidden until clicked to reveal)</p>
-                <p>✓ Any drop-off notes you shared (such as buzzer or lobby info)</p>
+              <CardContent className="pt-5">
+                <ul className="space-y-3 text-sm text-navy">
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>The items requested so the right supplies arrive</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>Confirmation that they are the assigned driver for this trip</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>Your exact delivery address (hidden until clicked to reveal)</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                    <span>Any drop-off notes you shared (such as buzzer or lobby info)</span>
+                  </li>
+                </ul>
               </CardContent>
             </Card>
           </div>
