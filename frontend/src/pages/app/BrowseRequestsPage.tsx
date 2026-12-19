@@ -65,28 +65,38 @@ export function BrowseRequestsPage() {
           </div>
 
           <div
-            className="inline-flex self-start rounded-lg border border-border bg-card p-1 md:self-auto"
-            role="group"
+            className="flex items-center gap-5 border-b border-border self-start md:self-auto"
+            role="tablist"
             aria-label="View mode"
           >
-            <Button
+            <button
               type="button"
-              size="sm"
-              variant={viewMode === "grid" ? "default" : "ghost"}
+              role="tab"
+              aria-selected={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
+              className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 pb-2 text-sm font-semibold transition-colors ${
+                viewMode === "grid"
+                  ? "border-coral text-navy"
+                  : "border-transparent text-slate hover:text-navy"
+              }`}
             >
               <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               <span>Cards</span>
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              size="sm"
-              variant={viewMode === "map" ? "default" : "ghost"}
+              role="tab"
+              aria-selected={viewMode === "map"}
               onClick={() => setViewMode("map")}
+              className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 pb-2 text-sm font-semibold transition-colors ${
+                viewMode === "map"
+                  ? "border-coral text-navy"
+                  : "border-transparent text-slate hover:text-navy"
+              }`}
             >
               <MapIcon className="h-4 w-4" aria-hidden="true" />
               <span>Map</span>
-            </Button>
+            </button>
           </div>
         </div>
 

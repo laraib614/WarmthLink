@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { Calendar, Eye, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PublicAidRequest } from "@/types/warmthlink";
 import { CategoryChip } from "./CategoryChip";
@@ -31,63 +29,60 @@ export function RequestCard({ request, onSelect, actionSlot, className }: Reques
     visibleItems.join(", ") + (remainingCount > 0 ? ` +${remainingCount} more` : "");
 
   return (
-    <Card
+    <article
       className={cn(
-        "group flex h-full flex-col border-border bg-card transition-colors hover:border-coral/40",
+        "group flex h-full flex-col border-t-2 border-t-navy/15 bg-card p-5 transition-colors hover:border-t-coral",
         className
       )}
     >
-      <CardHeader className="space-y-2.5 pb-3">
-        <div className="flex items-center justify-between gap-2">
-          <CategoryChip category={request.category} />
-          <StatusBadge status={request.status} />
-        </div>
-        <CardTitle className="text-base font-bold leading-snug text-navy sm:text-lg">
-          {request.title}
-        </CardTitle>
-      </CardHeader>
+      <div className="flex items-center justify-between gap-2 pb-2.5">
+        <CategoryChip category={request.category} />
+        <StatusBadge status={request.status} />
+      </div>
 
-      <CardContent className="flex flex-1 flex-col gap-3.5 text-sm">
-        <p className="line-clamp-2 leading-relaxed text-slate">{request.description}</p>
+      <h3 className="font-heading text-base font-bold leading-snug text-navy sm:text-lg">
+        {request.title}
+      </h3>
 
-        {request.items.length > 0 && (
-          <p className="text-xs leading-relaxed text-navy">
-            <span className="font-semibold text-slate">Needed: </span>
-            <span>{itemsSummary}</span>
-          </p>
-        )}
+      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate">
+        {request.description}
+      </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-xs text-slate">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-coral" aria-hidden="true" />
-            <span className="font-medium text-navy">{request.neighborhood}</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="h-3.5 w-3.5 shrink-0 text-slate/80" aria-hidden="true" />
-            <span>{formatShortDate(request.createdAt)}</span>
-          </span>
-        </div>
-      </CardContent>
+      {request.items.length > 0 && (
+        <p className="mt-3 text-xs leading-relaxed text-navy">
+          <span className="font-semibold text-slate">Needed: </span>
+          <span>{itemsSummary}</span>
+        </p>
+      )}
 
-      <CardFooter className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 px-5 py-3.5">
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-xs text-slate">
+        <span className="inline-flex items-center gap-1">
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-coral" aria-hidden="true" />
+          <span className="font-medium text-navy">{request.neighborhood}</span>
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Calendar className="h-3.5 w-3.5 shrink-0 text-slate/80" aria-hidden="true" />
+          <span>{formatShortDate(request.createdAt)}</span>
+        </span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3.5">
         <UrgencyBadge urgency={request.urgencyAdvisory} />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {actionSlot}
           {onSelect && (
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               onClick={() => onSelect(request)}
-              className="border-navy/20 text-navy hover:bg-peach hover:text-navy"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-navy transition-colors hover:text-coral"
             >
-              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>View details</span>
-            </Button>
+              <span>Details</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           )}
         </div>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }

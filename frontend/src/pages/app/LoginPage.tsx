@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
@@ -168,12 +167,12 @@ export function LoginPage() {
     });
   }
 
-  const containerWidth = isCognitoConfigured ? "max-w-md" : "max-w-2xl";
+  const containerWidth = isCognitoConfigured ? "max-w-md" : "max-w-xl";
 
   return (
     <div className={`mx-auto ${containerWidth} px-4 py-12 sm:px-6`}>
-      <div className="mb-6 flex flex-col items-center text-center">
-        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
+      <div className="mb-8 flex flex-col items-center text-center">
+        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-md bg-primary text-white">
           <Flame className="h-5 w-5" aria-hidden="true" />
         </span>
         <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
@@ -181,8 +180,7 @@ export function LoginPage() {
         </h1>
       </div>
 
-      <Card className="border-border bg-card shadow-sm">
-        <CardContent className="p-6 sm:p-8">
+      <div className="bg-card p-6 sm:p-8">
           {errorMessage && (
             <Alert variant="destructive" className="mb-5">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -392,38 +390,35 @@ export function LoginPage() {
                 </p>
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="divide-y divide-border border-y border-border">
                 {QUICK_ACCESS_ROLES.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <Card
+                    <button
                       key={item.role}
-                      className="flex flex-col justify-between border-border transition-colors hover:border-coral/60"
+                      type="button"
+                      onClick={() => handleRoleAccess(item.role)}
+                      className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-cream/60 px-2"
                     >
-                      <CardHeader className="space-y-2.5 pb-3">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-lg ${item.accentClass}`}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
+                      <div className="flex items-start gap-3.5">
+                        <Icon
+                          className="mt-0.5 h-5 w-5 shrink-0 text-coral"
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <div className="font-heading text-base font-bold text-navy group-hover:text-coral">
+                            {item.title}
+                          </div>
+                          <div className="mt-0.5 text-xs leading-relaxed text-slate">
+                            {item.description}
+                          </div>
                         </div>
-                        <CardTitle className="text-base text-navy">{item.title}</CardTitle>
-                        <CardDescription className="text-xs leading-relaxed">
-                          {item.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="pt-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="w-full justify-between"
-                          onClick={() => handleRoleAccess(item.role)}
-                        >
-                          <span>Continue</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Button>
-                      </CardContent>
-                    </Card>
+                      </div>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-slate transition-transform group-hover:translate-x-0.5 group-hover:text-coral"
+                        aria-hidden="true"
+                      />
+                    </button>
                   );
                 })}
               </div>
@@ -437,8 +432,7 @@ export function LoginPage() {
               </AlertDescription>
             </Alert>
           )}
-        </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }

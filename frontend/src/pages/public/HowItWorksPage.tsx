@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/warmthlink";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -161,7 +160,7 @@ export function HowItWorksPage() {
           <div
             role="tablist"
             aria-label="WarmthLink community roles"
-            className="flex flex-wrap gap-2"
+            className="flex gap-6 overflow-x-auto border-b border-border"
           >
             {ROLE_GUIDES.map((guide) => {
               const Icon = guide.icon;
@@ -174,10 +173,10 @@ export function HowItWorksPage() {
                   aria-selected={isSelected}
                   onClick={() => setActiveRole(guide.role)}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                    "inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 pb-2.5 text-sm font-semibold transition-colors",
                     isSelected
-                      ? "border-coral bg-coral text-white shadow-xs"
-                      : "border-border bg-card text-navy hover:bg-peach"
+                      ? "border-coral text-navy"
+                      : "border-transparent text-slate hover:text-navy"
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -187,36 +186,31 @@ export function HowItWorksPage() {
             })}
           </div>
 
-          <Card className="border-border bg-card" role="tabpanel">
-            <CardHeader className="space-y-2 border-b border-border/70 bg-cream/50">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-peach text-coral">
-                  <ActiveIcon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <CardTitle className="text-xl text-navy">{currentGuide.label}</CardTitle>
-                  <CardDescription>{currentGuide.summary}</CardDescription>
-                </div>
+          <div className="bg-card p-6 sm:p-8" role="tabpanel">
+            <div className="flex items-start gap-3 border-b border-border pb-5">
+              <ActiveIcon className="mt-1 h-5 w-5 shrink-0 text-coral" aria-hidden="true" />
+              <div>
+                <h3 className="font-heading text-xl font-bold text-navy">{currentGuide.label}</h3>
+                <p className="mt-1 text-sm text-slate">{currentGuide.summary}</p>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-5 pt-6">
-              <ol className="space-y-3">
-                {currentGuide.steps.map((step, idx) => (
-                  <li key={idx} className="flex gap-3 text-sm leading-relaxed text-navy">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mist font-heading text-xs font-bold text-navy">
-                      {idx + 1}
-                    </span>
-                    <span className="pt-0.5">{step}</span>
-                  </li>
-                ))}
-              </ol>
+            </div>
 
-              <div className="flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-slate">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                <span>{currentGuide.accessNote}</span>
-              </div>
-            </CardContent>
-          </Card>
+            <ol className="mt-6 space-y-3.5">
+              {currentGuide.steps.map((step, idx) => (
+                <li key={idx} className="flex gap-3 text-sm leading-relaxed text-navy">
+                  <span className="font-heading text-xs font-bold text-coral pt-1">
+                    0{idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-6 flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-slate">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+              <span>{currentGuide.accessNote}</span>
+            </div>
+          </div>
         </section>
 
         {/* Clean Action Banner */}

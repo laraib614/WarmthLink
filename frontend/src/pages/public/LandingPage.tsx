@@ -104,26 +104,25 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
               with caring neighbors and verified local volunteers.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-5 pt-2">
               <Button asChild size="lg">
                 <Link to="/browse">
                   <span>Help a Neighbor</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-navy/25 bg-card text-navy hover:bg-peach"
+              <Link
+                to={requestAidPath}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy underline-offset-4 transition-colors hover:text-coral hover:underline"
               >
-                <Link to={requestAidPath}>Ask for Help</Link>
-              </Button>
+                <span>Ask for Help</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-md">
+            <div className="overflow-hidden rounded-sm shadow-sm">
               <img
                 src="/hero-warmth.jpg"
                 alt="Neighbors packing folded winter blankets, coats, and fresh groceries into a woven basket on a sunny porch"
@@ -145,19 +144,21 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
               Pick a request in your neighborhood and offer an item you can share.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/map">
-                <MapIcon className="h-4 w-4" aria-hidden="true" />
-                <span>Explore Map</span>
-              </Link>
-            </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/browse">
-                <span>View all needs</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              to="/map"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-coral"
+            >
+              <MapIcon className="h-4 w-4" aria-hidden="true" />
+              <span>Explore Map</span>
+            </Link>
+            <Link
+              to="/browse"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-coral transition-colors hover:underline"
+            >
+              <span>View all needs</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
@@ -212,21 +213,18 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
               return (
                 <div key={item.title} className="flex flex-col justify-between space-y-5">
                   <div className="space-y-3">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${item.iconBg}`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
+                    <Icon className="h-6 w-6 text-coral" aria-hidden="true" />
                     <h3 className="font-heading text-lg font-bold text-navy">{item.title}</h3>
                     <p className="text-sm leading-relaxed text-slate">{item.description}</p>
                   </div>
                   <div>
-                    <Button asChild variant="outline" size="sm">
-                      <Link to={item.to}>
-                        <span>{item.cta}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
+                    <Link
+                      to={item.to}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-coral"
+                    >
+                      <span>{item.cta}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               );
@@ -258,33 +256,29 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
       </section>
 
       {/* Inviting Closing Call-to-Action */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="rounded-2xl bg-navy px-6 py-10 text-white sm:px-10 sm:py-12">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div className="max-w-xl space-y-2">
-              <h2 className="font-heading text-2xl font-bold sm:text-3xl">
-                A warm coat or grocery bag can change someone&apos;s week.
-              </h2>
-              <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-                Join neighbors helping neighbors with dignity, privacy, and local care.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Button asChild size="lg">
-                <Link to="/browse">
-                  <span>Help a Neighbor</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              >
-                <Link to="/login">Sign In</Link>
-              </Button>
-            </div>
+      <section className="bg-navy py-14 text-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div className="max-w-xl space-y-2">
+            <h2 className="font-heading text-2xl font-bold sm:text-3xl">
+              A warm coat or grocery bag can change someone&apos;s week.
+            </h2>
+            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+              Join neighbors helping neighbors with dignity, privacy, and local care.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 shrink-0">
+            <Button asChild size="lg">
+              <Link to="/browse">
+                <span>Help a Neighbor</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Link
+              to="/login"
+              className="text-sm font-semibold text-white/90 underline-offset-4 transition-colors hover:text-amber hover:underline"
+            >
+              Sign In
+            </Link>
           </div>
         </div>
       </section>

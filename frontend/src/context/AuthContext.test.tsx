@@ -71,8 +71,7 @@ describe("auth utilities & security guards", () => {
     expect(await screen.findByText(/Welcome to WarmthLink/i)).toBeInTheDocument();
 
     // Sign in as Donor in quick-access mode -> should see restricted notice on /admin
-    const continueButtons = screen.getAllByRole("button", { name: /Continue/i });
-    await user.click(continueButtons[1]); // 2nd card is "Donate Supplies" (donor)
+    await user.click(screen.getByRole("button", { name: /Donate Supplies/i }));
     expect(await screen.findByText(/This Section Is Restricted/i)).toBeInTheDocument();
     expect(screen.queryByText(/Secret Admin Panel/i)).not.toBeInTheDocument();
   });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   ShieldCheck,
@@ -15,7 +16,6 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -114,74 +114,70 @@ export function AdminTriagePage() {
 
   return (
     <div className="bg-background">
-      {/* Distinct Mist-Blue Coordinator Desk Header */}
+      {/* Distinct Mist Header */}
       <section className="border-b border-border bg-mist/70">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-navy">
-                <ClipboardCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy">
+                <ClipboardCheck className="h-4 w-4 text-coral" aria-hidden="true" />
                 <span>Coordinator Workspace</span>
-              </div>
+              </p>
               <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
                 Coordinator Desk
               </h1>
               <p className="max-w-2xl text-sm text-slate">
-                Review incoming neighbor requests, confirm what is needed, and assign a verified
-                volunteer for safe delivery. Priority badges are suggestions only—you make every
-                decision.
+                Review incoming requests, confirm what is needed, and assign verified volunteers.
               </p>
             </div>
-            <Button asChild variant="outline">
-              <Link to="/requests/new">Add Request on Behalf of Neighbor</Link>
-            </Button>
+            <Link
+              to="/requests/new"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-coral"
+            >
+              <span>Add Request for a Neighbor</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Real Aggregated Counts */}
-        <section aria-label="Request summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+        {/* Borderless Summary Strip */}
+        <section aria-label="Request summary">
           {statsQuery.isLoading ? (
-            <>
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </>
+            <div className="grid gap-6 sm:grid-cols-4">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
           ) : (
-            <>
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardDescription>Total Requests</CardDescription>
-                  <CardTitle className="text-2xl text-navy">{stats?.totalRequests ?? 0}</CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="border-warning/30">
-                <CardHeader className="pb-2">
-                  <CardDescription>Needs Review</CardDescription>
-                  <CardTitle className="text-2xl text-warning">
-                    {getStatusCount("pending")}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="border-coral/30">
-                <CardHeader className="pb-2">
-                  <CardDescription>In Progress</CardDescription>
-                  <CardTitle className="text-2xl text-primary">
-                    {getStatusCount("verified") + getStatusCount("assigned")}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card className="border-success/30">
-                <CardHeader className="pb-2">
-                  <CardDescription>Delivered</CardDescription>
-                  <CardTitle className="text-2xl text-success">
-                    {getStatusCount("delivered")}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </>
+            <div className="grid grid-cols-2 gap-y-5 border-b border-border pb-6 sm:grid-cols-4 sm:divide-x sm:divide-border">
+              <div className="sm:pr-6">
+                <div className="font-heading text-2xl font-bold text-navy">
+                  {stats?.totalRequests ?? 0}
+                </div>
+                <div className="text-xs font-medium text-slate">Total Requests</div>
+              </div>
+              <div className="sm:px-6">
+                <div className="font-heading text-2xl font-bold text-warning">
+                  {getStatusCount("pending")}
+                </div>
+                <div className="text-xs font-medium text-slate">Needs Review</div>
+              </div>
+              <div className="sm:px-6">
+                <div className="font-heading text-2xl font-bold text-coral">
+                  {getStatusCount("verified") + getStatusCount("assigned")}
+                </div>
+                <div className="text-xs font-medium text-slate">In Progress</div>
+              </div>
+              <div className="sm:pl-6">
+                <div className="font-heading text-2xl font-bold text-success">
+                  {getStatusCount("delivered")}
+                </div>
+                <div className="text-xs font-medium text-slate">Delivered</div>
+              </div>
+            </div>
           )}
         </section>
 
@@ -211,86 +207,74 @@ export function AdminTriagePage() {
           />
         )}
 
-        {/* Tabbed Verification & Assignment Queue */}
-        <Card>
-          <CardHeader className="space-y-4 border-b border-border/70">
-            <div>
-              <CardTitle>Review &amp; Assignment Queue</CardTitle>
-              <CardDescription>
-                Switch tabs to focus on pending reviews, ready requests, or active deliveries.
-              </CardDescription>
-            </div>
+        {/* Underline Tabs + Clean Flat Divided Queue (Zero Box-Inside-Box) */}
+        <section className="space-y-4">
+          <div
+            className="flex gap-6 overflow-x-auto border-b border-border"
+            role="tablist"
+            aria-label="Filter queue by status"
+          >
+            {QUEUE_TABS.map((tab) => {
+              const isSelected = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={cn(
+                    "inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 pb-2.5 text-sm font-semibold transition-colors",
+                    isSelected
+                      ? "border-coral text-navy"
+                      : "border-transparent text-slate hover:text-navy"
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span className="text-xs font-normal text-slate">({getTabCount(tab.key)})</span>
+                </button>
+              );
+            })}
+          </div>
 
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter queue by status">
-              {QUEUE_TABS.map((tab) => {
-                const isSelected = activeTab === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveTab(tab.key)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
-                      isSelected
-                        ? "border-navy bg-navy text-white"
-                        : "border-border bg-cream/60 text-navy hover:bg-peach"
-                    )}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[10px]",
-                        isSelected ? "bg-white/20 text-white" : "bg-card text-slate"
-                      )}
-                    >
-                      {getTabCount(tab.key)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-4 pt-5">
-            {requestsQuery.isLoading ? (
-              <LoadingSkeleton variant="list" count={3} label="Loading review queue..." />
-            ) : filteredItems.length === 0 ? (
-              <EmptyState
-                icon={ClipboardCheck}
-                title="Nothing in this tab right now"
-                description="Try switching to another status tab above to view other community requests."
-                actionLabel={activeTab !== "all" ? "Show All Requests" : undefined}
-                onAction={activeTab !== "all" ? () => setActiveTab("all") : undefined}
-              />
-            ) : (
-              filteredItems.map((request) => {
+          {requestsQuery.isLoading ? (
+            <LoadingSkeleton variant="list" count={3} label="Loading review queue..." />
+          ) : filteredItems.length === 0 ? (
+            <EmptyState
+              icon={ClipboardCheck}
+              title="Nothing in this tab right now"
+              description="Switch to another tab above to view other community requests."
+              actionLabel={activeTab !== "all" ? "Show All Requests" : undefined}
+              onAction={activeTab !== "all" ? () => setActiveTab("all") : undefined}
+            />
+          ) : (
+            <div className="divide-y divide-border bg-card">
+              {filteredItems.map((request) => {
                 const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
                 const selectedVal = selectedVolunteers[request.id] ?? defaultPick;
                 return (
                   <div
                     key={request.id}
-                    className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-cream/40 p-4 lg:flex-row lg:items-center"
+                    className="flex flex-col justify-between gap-4 px-5 py-5 lg:flex-row lg:items-center"
                   >
                     <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-3">
                         <Link
                           to={`/requests/${request.id}`}
-                          className="font-heading text-base font-semibold text-navy hover:text-primary hover:underline"
+                          className="font-heading text-base font-bold text-navy hover:text-coral"
                         >
                           {request.title}
                         </Link>
                         <StatusBadge status={request.status} />
                         <UrgencyBadge urgency={request.urgencyAdvisory} />
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Neighborhood: <strong className="text-navy">{request.neighborhood}</strong>{" "}
-                        · Needed: {request.items.join(", ")}
+                      <p className="text-xs text-slate">
+                        <strong className="text-navy">{request.neighborhood}</strong> ·{" "}
+                        {request.items.join(", ")}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex flex-wrap items-end gap-3">
                       {request.status === "pending" && (
                         <Button
                           type="button"
@@ -307,7 +291,7 @@ export function AdminTriagePage() {
                       {(request.status === "verified" || request.status === "pending") && (
                         <div className="flex flex-wrap items-end gap-2">
                           <div className="space-y-1">
-                            <Label htmlFor={`assign-${request.id}`} className="text-xs">
+                            <Label htmlFor={`assign-${request.id}`} className="text-xs text-slate">
                               Assign Volunteer
                             </Label>
                             <select
@@ -362,16 +346,20 @@ export function AdminTriagePage() {
                         </div>
                       )}
 
-                      <Button asChild size="sm" variant="outline">
-                        <Link to={`/requests/${request.id}`}>View Details</Link>
-                      </Button>
+                      <Link
+                        to={`/requests/${request.id}`}
+                        className="inline-flex h-8 items-center gap-1 text-xs font-semibold text-navy hover:text-coral"
+                      >
+                        <span>Details</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
                     </div>
                   </div>
                 );
-              })
-            )}
-          </CardContent>
-        </Card>
+              })}
+            </div>
+          )}
+        </section>
 
         {/* Community Breakdown Chart */}
         <CategorySummaryChart

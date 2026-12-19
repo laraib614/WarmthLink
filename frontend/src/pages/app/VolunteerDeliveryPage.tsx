@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { MapPin, PackageCheck, Truck } from "lucide-react";
+import { ArrowRight, MapPin, PackageCheck, Truck } from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
 import { useUpdateRequestStatus } from "@/hooks/useUpdateRequestStatus";
@@ -22,40 +21,40 @@ export function VolunteerDeliveryPage() {
 
   return (
     <div className="bg-background">
-      {/* Distinct Deep Navy Volunteer Operations Header */}
-      <section className="border-b border-navy/20 bg-navy text-white">
-        <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6">
+      {/* Midnight Winter Blue Volunteer Header */}
+      <section className="bg-navy text-white">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber">
                 <Truck className="h-4 w-4" aria-hidden="true" />
                 <span>Volunteer Delivery Workspace</span>
-              </div>
+              </p>
               <h1 className="font-heading text-2xl font-bold sm:text-3xl">My Deliveries</h1>
               <p className="text-sm text-white/80">
-                Hello {user?.name ?? "Volunteer"}. Open an active delivery below to reveal the
-                private street address and confirm drop-off when complete.
+                Hello {user?.name ?? "Volunteer"}. Open an active trip to reveal the delivery
+                address and confirm drop-off when complete.
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-center">
-                <div className="font-heading text-xl font-bold text-amber">
+            <div className="flex items-center gap-6 border-t border-white/15 pt-3 text-sm sm:border-t-0 sm:pt-0">
+              <div>
+                <span className="font-heading text-2xl font-bold text-amber">
                   {assignedItems.length}
-                </div>
-                <div className="text-[11px] text-white/80">Active Trips</div>
+                </span>
+                <span className="ml-1.5 text-xs text-white/80">active</span>
               </div>
-              <div className="rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-center">
-                <div className="font-heading text-xl font-bold text-white">
+              <div>
+                <span className="font-heading text-2xl font-bold text-white">
                   {deliveredItems.length}
-                </div>
-                <div className="text-[11px] text-white/80">Completed</div>
+                </span>
+                <span className="ml-1.5 text-xs text-white/80">completed</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
         {assignedQuery.isError && (
           <ErrorBanner
             title="Could not load your deliveries"
@@ -68,7 +67,7 @@ export function VolunteerDeliveryPage() {
           />
         )}
 
-        <section className="space-y-3" aria-labelledby="active-deliveries-heading">
+        <section className="space-y-4" aria-labelledby="active-deliveries-heading">
           <h2
             id="active-deliveries-heading"
             className="font-heading text-lg font-bold text-navy"
@@ -85,51 +84,57 @@ export function VolunteerDeliveryPage() {
               description="When a local coordinator assigns a verified delivery to you, it will appear here."
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="divide-y divide-border bg-card">
               {assignedItems.map((item) => (
-                <Card key={item.id} className="border-coral/30">
-                  <CardHeader>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <CardTitle className="text-base text-navy">{item.title}</CardTitle>
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between gap-4 border-l-2 border-l-coral px-5 py-5 md:flex-row md:items-center"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="font-heading text-base font-bold text-navy">{item.title}</h3>
                       <UrgencyBadge urgency={item.urgencyAdvisory} />
                     </div>
-                    <CardDescription className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                      {item.neighborhood}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-xs leading-relaxed text-navy">
-                      <span className="font-semibold text-slate">Items: </span>
+                    <p className="text-xs text-slate">
+                      <span className="inline-flex items-center gap-1 font-medium text-navy">
+                        <MapPin className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
+                        {item.neighborhood}
+                      </span>
+                      {" · "}
                       {item.items.join(", ")}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <Button asChild variant="outline" size="sm">
-                        <Link to={`/requests/${item.id}`}>See Delivery Address</Link>
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={updateStatusMutation.isPending}
-                        onClick={() =>
-                          void updateStatusMutation.mutateAsync({
-                            requestId: item.id,
-                            status: "delivered",
-                          })
-                        }
-                      >
-                        <PackageCheck className="h-4 w-4" aria-hidden="true" />
-                        Confirm Delivered
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 shrink-0">
+                    <Link
+                      to={`/requests/${item.id}`}
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-navy hover:text-coral"
+                    >
+                      <span>See Delivery Address</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={updateStatusMutation.isPending}
+                      onClick={() =>
+                        void updateStatusMutation.mutateAsync({
+                          requestId: item.id,
+                          status: "delivered",
+                        })
+                      }
+                    >
+                      <PackageCheck className="h-4 w-4" aria-hidden="true" />
+                      Confirm Delivered
+                    </Button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
         </section>
 
-        <section className="space-y-3" aria-labelledby="completed-deliveries-heading">
+        <section className="space-y-4" aria-labelledby="completed-deliveries-heading">
           <h2
             id="completed-deliveries-heading"
             className="font-heading text-lg font-bold text-navy"
@@ -139,19 +144,17 @@ export function VolunteerDeliveryPage() {
           {deliveredQuery.isLoading ? (
             <LoadingSkeleton variant="list" count={2} label="Loading completed deliveries..." />
           ) : deliveredItems.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No completed deliveries recorded yet.</p>
+            <p className="text-sm text-slate">No completed deliveries recorded yet.</p>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="divide-y divide-border border-t border-border">
               {deliveredItems.map((item) => (
-                <Card key={item.id} className="bg-card/80">
-                  <CardContent className="flex items-center justify-between gap-3 py-4">
-                    <div>
-                      <p className="font-medium text-navy">{item.title}</p>
-                      <p className="text-xs text-muted-foreground">{item.neighborhood}</p>
-                    </div>
-                    <StatusBadge status="delivered" />
-                  </CardContent>
-                </Card>
+                <div key={item.id} className="flex items-center justify-between gap-3 py-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-navy">{item.title}</p>
+                    <p className="text-xs text-slate">{item.neighborhood}</p>
+                  </div>
+                  <StatusBadge status="delivered" />
+                </div>
               ))}
             </div>
           )}

@@ -11,9 +11,7 @@ import {
   Truck,
 } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
@@ -26,7 +24,6 @@ interface QuickAction {
   to: string;
   cta: string;
   icon: typeof HandHeart;
-  primary?: boolean;
 }
 
 const ROLE_META: Record<
@@ -43,7 +40,6 @@ const ROLE_META: Record<
         to: "/requests/new",
         cta: "Start a Request",
         icon: HandHeart,
-        primary: true,
       },
       {
         title: "Browse Community Needs",
@@ -71,7 +67,6 @@ const ROLE_META: Record<
         to: "/browse",
         cta: "Find a Need",
         icon: HeartHandshake,
-        primary: true,
       },
       {
         title: "Neighborhood Map",
@@ -99,11 +94,10 @@ const ROLE_META: Record<
         to: "/volunteer",
         cta: "Go to Deliveries",
         icon: Truck,
-        primary: true,
       },
       {
         title: "Neighborhood Map",
-        description: "Preview approximate delivery zones across the community.",
+        description: "Preview general delivery areas across the community.",
         to: "/map",
         cta: "Open Area Map",
         icon: MapIcon,
@@ -123,11 +117,10 @@ const ROLE_META: Record<
     actions: [
       {
         title: "Open Coordinator Desk",
-        description: "Verify pending requests, check priority suggestions, and assign volunteers.",
+        description: "Verify pending requests, review priorities, and assign volunteers.",
         to: "/admin",
         cta: "Open Review Queue",
         icon: ClipboardCheck,
-        primary: true,
       },
       {
         title: "Submit Request for a Neighbor",
@@ -155,7 +148,7 @@ export function DashboardPage() {
   const role: UserRole = user?.primaryRole ?? "requester";
   const meta = ROLE_META[role];
   const stats = statsQuery.data;
-  const recentRequests = (requestsQuery.data?.items ?? []).slice(0, 3);
+  const recentRequests = (requestsQuery.data?.items ?? []).slice(0, 4);
 
   function countStatus(status: string): number {
     return stats?.byStatus.find((entry) => entry.status === status)?.count ?? 0;
@@ -163,18 +156,20 @@ export function DashboardPage() {
 
   return (
     <div className="bg-background">
-      {/* Distinct Deep Navy Workspace Banner */}
-      <section className="border-b border-navy/20 bg-navy text-white">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="space-y-2">
-              <Badge className="border-amber/40 bg-amber/20 text-amber">{meta.label}</Badge>
+      {/* Midnight Winter Blue Workspace Header */}
+      <section className="bg-navy text-white">
+        <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber">
+                {meta.label}
+              </p>
               <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
                 Welcome back, {user?.name ?? "Neighbor"}
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-white/80">{meta.subtitle}</p>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="shrink-0">
               <Link to={meta.actions[0].to}>
                 <span>{meta.actions[0].cta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -184,173 +179,132 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Tailored Next-Step Action Cards */}
-        <section aria-labelledby="workspace-actions-heading" className="space-y-4">
-          <div>
-            <h2
-              id="workspace-actions-heading"
-              className="font-heading text-lg font-bold text-navy"
-            >
-              What would you like to do?
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Quick shortcuts tailored to your workspace.
-            </p>
-          </div>
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+        {/* Borderless Community Activity Strip */}
+        <section aria-label="Community activity summary">
+          {statsQuery.isLoading ? (
+            <div className="grid gap-6 sm:grid-cols-4">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-y-6 border-y border-border py-6 sm:grid-cols-4 sm:divide-x sm:divide-border">
+              <div className="sm:pr-6">
+                <div className="font-heading text-3xl font-bold text-navy">
+                  {stats?.totalRequests ?? 0}
+                </div>
+                <div className="mt-1 text-xs font-medium text-slate">Total Requests</div>
+              </div>
+              <div className="sm:px-6">
+                <div className="font-heading text-3xl font-bold text-warning">
+                  {countStatus("pending")}
+                </div>
+                <div className="mt-1 text-xs font-medium text-slate">Awaiting Review</div>
+              </div>
+              <div className="sm:px-6">
+                <div className="font-heading text-3xl font-bold text-coral">
+                  {countStatus("verified") + countStatus("assigned")}
+                </div>
+                <div className="mt-1 text-xs font-medium text-slate">Verified &amp; Active</div>
+              </div>
+              <div className="sm:pl-6">
+                <div className="font-heading text-3xl font-bold text-success">
+                  {countStatus("delivered")}
+                </div>
+                <div className="mt-1 text-xs font-medium text-slate">Delivered</div>
+              </div>
+            </div>
+          )}
+        </section>
 
-          <div className="grid gap-4 md:grid-cols-3">
+        {/* Borderless Role Actions */}
+        <section aria-labelledby="workspace-actions-heading" className="space-y-6">
+          <h2
+            id="workspace-actions-heading"
+            className="font-heading text-lg font-bold text-navy"
+          >
+            What would you like to do?
+          </h2>
+
+          <div className="grid gap-8 md:grid-cols-3">
             {meta.actions.map((action) => {
               const Icon = action.icon;
               return (
-                <Card
-                  key={action.title}
-                  className={
-                    action.primary
-                      ? "flex flex-col justify-between border-coral/40 bg-peach/35 shadow-xs"
-                      : "flex flex-col justify-between bg-card"
-                  }
-                >
-                  <CardHeader className="space-y-3">
-                    <div
-                      className={
-                        action.primary
-                          ? "flex h-10 w-10 items-center justify-center rounded-lg bg-coral text-white"
-                          : "flex h-10 w-10 items-center justify-center rounded-lg bg-mist text-navy"
-                      }
+                <div key={action.title} className="flex flex-col justify-between space-y-4">
+                  <div className="space-y-2.5">
+                    <Icon className="h-5 w-5 text-coral" aria-hidden="true" />
+                    <h3 className="font-heading text-base font-bold text-navy">{action.title}</h3>
+                    <p className="text-sm leading-relaxed text-slate">{action.description}</p>
+                  </div>
+                  <div>
+                    <Link
+                      to={action.to}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-coral"
                     >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <CardTitle className="text-lg text-navy">{action.title}</CardTitle>
-                    <CardDescription className="leading-relaxed">
-                      {action.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button
-                      asChild
-                      variant={action.primary ? "default" : "outline"}
-                      className="w-full justify-between"
-                    >
-                      <Link to={action.to}>
-                        <span>{action.cta}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                      <span>{action.cta}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
               );
             })}
           </div>
         </section>
 
-        {/* Live Community Overview Row */}
-        <section aria-labelledby="community-snapshot-heading" className="space-y-4">
-          <h2
-            id="community-snapshot-heading"
-            className="font-heading text-lg font-bold text-navy"
-          >
-            Community Activity Right Now
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {statsQuery.isLoading ? (
-              <>
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-              </>
-            ) : (
-              <>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Total Requests</CardDescription>
-                    <CardTitle className="text-2xl text-navy">
-                      {stats?.totalRequests ?? 0}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Awaiting Review</CardDescription>
-                    <CardTitle className="text-2xl text-warning">
-                      {countStatus("pending")}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Verified &amp; Active</CardDescription>
-                    <CardTitle className="text-2xl text-primary">
-                      {countStatus("verified") + countStatus("assigned")}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardDescription>Delivered</CardDescription>
-                    <CardTitle className="text-2xl text-success">
-                      {countStatus("delivered")}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* Latest Community Requests */}
+        {/* Clean Divided List for Latest Requests (No Box Grid) */}
         <section aria-labelledby="recent-needs-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 id="recent-needs-heading" className="font-heading text-lg font-bold text-navy">
-                Latest Community Requests
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Open any item to see details or coordinate help.
-              </p>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/browse">
-                <span>View all requests</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
+            <h2 id="recent-needs-heading" className="font-heading text-lg font-bold text-navy">
+              Latest Community Requests
+            </h2>
+            <Link
+              to="/browse"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-coral hover:underline"
+            >
+              <span>View all</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
           {requestsQuery.isLoading ? (
-            <div className="grid gap-4 md:grid-cols-3">
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-36 w-full" />
+            <div className="space-y-3">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
             </div>
           ) : recentRequests.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                No requests have been submitted yet.
-              </CardContent>
-            </Card>
+            <p className="py-6 text-sm text-slate">No requests have been submitted yet.</p>
           ) : (
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="divide-y divide-border bg-card">
               {recentRequests.map((req) => (
-                <Card
+                <div
                   key={req.id}
-                  className="flex flex-col justify-between transition-colors hover:border-coral/50"
+                  className="flex flex-col justify-between gap-3 px-5 py-4 transition-colors hover:bg-cream/40 sm:flex-row sm:items-center"
                 >
-                  <CardHeader className="space-y-2 pb-3">
-                    <StatusBadge status={req.status} className="self-start" />
-                    <CardTitle className="text-base leading-snug text-navy">{req.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-1 text-xs">
-                      <MapPin className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-                      <span>{req.neighborhood}</span>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <Button asChild variant="outline" size="sm" className="w-full">
-                      <Link to={`/requests/${req.id}`}>Open Request</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                  <div className="space-y-1">
+                    <Link
+                      to={`/requests/${req.id}`}
+                      className="font-heading text-sm font-bold text-navy hover:text-coral sm:text-base"
+                    >
+                      {req.title}
+                    </Link>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
+                        {req.neighborhood}
+                      </span>
+                      <StatusBadge status={req.status} />
+                    </div>
+                  </div>
+                  <Link
+                    to={`/requests/${req.id}`}
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-navy hover:text-coral"
+                  >
+                    <span>Open</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               ))}
             </div>
           )}
