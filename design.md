@@ -67,11 +67,12 @@
 | `/map` | `CommunityMapPage` | Public |
 | `/how-it-works` | `HowItWorksPage` | Public |
 | `/privacy` | `PrivacySafetyPage` | Public |
-| `/login` | `LoginPage` (Cognito SRP sign-in/up/confirm, dev-only role switcher when unset) | Public |
-| `/requests/new` | `NewRequestPage` (separate private address card + `AidRequestForm` + AI/map/S3 slots) | `requester`, `admin` |
+| `/login` | `LoginPage` (2-column trust layout, Cognito SRP sign-in/up/confirm, or 2×2 role cards in local preview) | Public |
+| `/dashboard` | `DashboardPage` (role-tailored workspace hub, quick actions, live community activity snapshot) | Authenticated |
+| `/requests/new` | `NewRequestPage` (2-step private delivery card + `AidRequestForm` + quick-fill helper/map/upload) | `requester`, `admin` |
 | `/requests/:id` | `RequestDetailPage` (map, badges, `PledgeFormModal`, explicit click-to-reveal private address) | Public (private block authorized-only) |
-| `/volunteer` | `VolunteerDeliveryPage` | `volunteer`, `admin` |
-| `/admin` | `AdminTriagePage` (KPIs, `CategorySummaryChart`, verify & assign queue) | `admin` |
+| `/volunteer` | `VolunteerDeliveryPage` (Deep Navy delivery header, active/completed trip counts, drop-off actions) | `volunteer`, `admin` |
+| `/admin` | `AdminTriagePage` (Mist Blue Coordinator Desk, status filter tabs, verified volunteer picker, chart) | `admin` |
 | `*` | `NotFoundPage` | Public |
 
 ## 5. Visual Design System — "Festive Warmth"

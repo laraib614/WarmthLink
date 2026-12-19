@@ -34,7 +34,8 @@
 - [x] Member 3 (`huzaifa`) implemented shared UI components, RHF+Zod forms, real-data Recharts chart, `BrowseRequestsPage`, and public pages.
 - [x] All three branches merged cleanly into `main` with zero conflicts (`7afebd5`).
 - [x] Contract gaps resolved: `GET /api/requests/{id}/authorized`, `kms:Decrypt` via `kms:ViaService` for SSM, `InMemoryRepository` for zero-AWS local runs, `filename` & `languageHint` aligned, local dev header forwarding (`3e4eabb`).
-- [x] Full frontend integration completed (`AppShell` single footer, 11 routes, `AidRequestForm`, `PledgeFormModal`, `CategorySummaryChart`, badges, and states) (`d481965`).
-- [x] Verified: Backend `pytest` (`9/9` passed), Frontend `vitest` (`28/28` passed), `tsc -b && vite build` green.
+- [x] Full frontend integration completed (`AppShell` single footer, 12 routes, `AidRequestForm`, `PledgeFormModal`, `CategorySummaryChart`, badges, and states) (`d481965`).
+- [x] UX & plain-language overhaul completed: redesigned 2-column `LoginPage`, added role-aware `/dashboard` hub & two-tier workspace navigation, visually differentiated Coordinator/Volunteer/Requester workspaces with tabbed triage and volunteer selector, and removed technical jargon across all user-facing pages (`a21667a`..`9525207`).
+- [x] Verified: Backend `pytest` (`9/9` passed), Frontend `vitest` (`30/30` passed), `tsc -b && vite build` green.
 - [ ] Local end-to-end verification and approval by team lead.
 - [ ] AWS service provisioning, SAM deployment, and Amplify hosting live rollout.
