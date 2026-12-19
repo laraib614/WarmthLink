@@ -290,6 +290,13 @@ Resources:
               Action:
                 - ssm:GetParameter
               Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GroqSsmParamName}
+            - Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  kms:ViaService: !Sub ssm.${AWS::Region}.amazonaws.com
       Events:
         HealthCheck:
           Type: HttpApi
@@ -309,6 +316,14 @@ Resources:
             ApiId: !Ref WarmthLinkHttpApi
             Path: /api/requests/{id}
             Method: GET
+        GetRequestDetailAuthorized:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/requests/{id}/authorized
+            Method: GET
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
         GetStats:
           Type: HttpApi
           Properties:

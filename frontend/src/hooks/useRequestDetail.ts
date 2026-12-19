@@ -6,7 +6,7 @@ import { getMockRequestDetail } from "@/lib/mockData";
 import type { AidRequestDetail } from "@/types/warmthlink";
 
 export function useRequestDetail(requestId: string | undefined) {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   return useQuery<AidRequestDetail>({
     queryKey: ["request", requestId, user?.sub ?? "anon", user?.primaryRole ?? "anon"],
@@ -24,7 +24,15 @@ export function useRequestDetail(requestId: string | undefined) {
         return found;
       }
 
-      return apiRequest<AidRequestDetail>(`/api/requests/${encodeURIComponent(requestId)}`, {
+      const encodedId = encodeURIComponent(requestId);
+      if (isAuthenticated) {
+        return apiRequest<AidRequestDetail>(`/api/requests/${encodedId}/authorized`, {
+          requireAuth: true,
+          signal,
+        });
+      }
+
+      return apiRequest<AidRequestDetail>(`/api/requests/${encodedId}`, {
         signal,
       });
     },

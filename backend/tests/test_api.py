@@ -381,3 +381,53 @@ def test_pii_scrubbing_log_formatter():
     assert "abc.def.ghi" not in formatted["message"]
     assert formatted["data"]["exactAddress"] == "[REDACTED]"
     assert formatted["data"]["requestId"] == "req-1"
+
+
+def test_authorized_detail_endpoint_and_in_memory_repo():
+    from app.db.memory import InMemoryRepository
+    from app.dependencies import get_dynamo_repo
+    from app.main import app
+
+    repo = InMemoryRepository(seed=True)
+    app.dependency_overrides[get_dynamo_repo] = lambda: repo
+    try:
+        local_client = TestClient(app)
+
+        # Unauthenticated call must return 401
+        r_unauth = local_client.get("/api/requests/req-003/authorized")
+        assert r_unauth.status_code == 401
+
+        # Donor receives redacted response (no deliveryDetails)
+        r_donor = local_client.get(
+            "/api/requests/req-003/authorized",
+            headers={"X-Dev-User-Id": "dev-donor-001", "X-Dev-User-Groups": "donor"},
+        )
+        assert r_donor.status_code == 200
+        assert r_donor.json()["deliveryDetails"] is None
+
+        # Assigned volunteer receives exact deliveryDetails
+        r_vol = local_client.get(
+            "/api/requests/req-003/authorized",
+            headers={"X-Dev-User-Id": "dev-volunteer-001", "X-Dev-User-Groups": "volunteer"},
+        )
+        assert r_vol.status_code == 200
+        assert "Oakwood Crest" in r_vol.json()["deliveryDetails"]["exactAddress"]
+
+        # Admin receives exact deliveryDetails
+        r_admin = local_client.get(
+            "/api/requests/req-003/authorized",
+            headers={"X-Dev-User-Id": "dev-admin-001", "X-Dev-User-Groups": "admin"},
+        )
+        assert r_admin.status_code == 200
+        assert "Oakwood Crest" in r_admin.json()["deliveryDetails"]["exactAddress"]
+
+        # Stats match seeded records
+        stats = repo.get_stats()
+        assert stats["totalRequests"] == 4
+        assert sum(entry["count"] for entry in stats["byStatus"]) == 4
+
+        # Rate limit enforces cap
+        assert repo.check_and_increment_rate_limit("u-test", 1) is True
+        assert repo.check_and_increment_rate_limit("u-test", 1) is False
+    finally:
+        app.dependency_overrides.clear()

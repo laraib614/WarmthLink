@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     dynamodb_pledges_table: str = "warmthlink-pledges"
     dynamodb_rate_limits_table: str = "warmthlink-rate-limits"
     dynamodb_endpoint_url: str | None = None
+    use_in_memory_db: bool = False
 
     s3_uploads_bucket: str = "warmthlink-uploads-local"
     s3_presign_expires_seconds: int = 60

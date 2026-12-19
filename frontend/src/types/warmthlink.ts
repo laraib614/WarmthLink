@@ -81,7 +81,7 @@ export interface StatsResponse {
 
 export interface AiParseRequest {
   text: string;
-  targetLanguage?: string;
+  languageHint?: string;
 }
 
 export interface AiParseResponse {
@@ -105,7 +105,7 @@ export interface GeocodeResponse {
 }
 
 export interface PresignUploadRequest {
-  fileName: string;
+  filename: string;
   contentType: string;
   sizeBytes: number;
 }

@@ -60,7 +60,7 @@ export function usePresignedUpload() {
       const presigned = await apiRequest<PresignUploadResponse>("/api/uploads/presign", {
         method: "POST",
         body: {
-          fileName: safeName,
+          filename: safeName,
           contentType: file.type,
           sizeBytes: file.size,
         },

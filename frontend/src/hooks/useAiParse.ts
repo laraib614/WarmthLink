@@ -64,7 +64,7 @@ export function useAiParse() {
 
       const response = await apiRequest<AiParseResponse>("/api/ai/parse", {
         method: "POST",
-        body: { text: cleaned, targetLanguage: payload.targetLanguage },
+        body: { text: cleaned, languageHint: payload.languageHint },
         requireAuth: true,
         // Match backend 12s Groq timeout + small network buffer
         timeoutMs: 14_000,

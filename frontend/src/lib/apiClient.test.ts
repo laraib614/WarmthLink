@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest, setAccessTokenProvider } from "@/lib/apiClient";
+import {
+  ApiError,
+  apiRequest,
+  setAccessTokenProvider,
+  setDevAuthHeadersProvider,
+} from "@/lib/apiClient";
 import { isAllowedApiOrigin, resolveEnvConfig } from "@/lib/env";
 
 describe("env configuration", () => {
@@ -30,11 +35,13 @@ describe("env configuration", () => {
 describe("apiRequest", () => {
   beforeEach(() => {
     setAccessTokenProvider(null);
+    setDevAuthHeadersProvider(null);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     setAccessTokenProvider(null);
+    setDevAuthHeadersProvider(null);
   });
 
   it("rejects absolute URLs to prevent leaking Bearer tokens to third-party origins", async () => {
@@ -95,5 +102,28 @@ describe("apiRequest", () => {
       status: 500,
       message: "Service is temporarily unavailable. Please try again shortly.",
     });
+  });
+
+  it("attaches local dev auth headers when no JWT token exists in dev mode", async () => {
+    setDevAuthHeadersProvider(() => ({
+      "X-Dev-User-Id": "dev-admin-001",
+      "X-Dev-User-Groups": "admin",
+    }));
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ id: "req-003" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    );
+
+    await apiRequest("/api/requests/req-003/authorized", {
+      requireAuth: true,
+      baseUrlOverride: "http://localhost:8000",
+    });
+
+    const [, init] = fetchMock.mock.calls[0];
+    const hdrs = init?.headers as Record<string, string>;
+    expect(hdrs["X-Dev-User-Id"]).toBe("dev-admin-001");
+    expect(hdrs["X-Dev-User-Groups"]).toBe("admin");
   });
 });

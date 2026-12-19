@@ -4,7 +4,12 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.core.auth import CurrentUser, get_current_user_optional, require_roles
+from app.core.auth import (
+    CurrentUser,
+    get_current_user,
+    get_current_user_optional,
+    require_roles,
+)
 from app.core.logging import get_logger
 from app.db.dynamo import DynamoRepository
 from app.dependencies import get_dynamo_repo
@@ -92,6 +97,22 @@ def get_request_detail(
     user: CurrentUser | None = Depends(get_current_user_optional),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> AidRequestDetail:
+    item = repo.get_request(request_id)
+    if not item:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aid request not found")
+    return _to_detail(item, user)
+
+
+@router.get("/requests/{request_id}/authorized", response_model=AidRequestDetail)
+def get_request_detail_authorized(
+    request_id: str,
+    user: CurrentUser = Depends(get_current_user),
+    repo: DynamoRepository = Depends(get_dynamo_repo),
+) -> AidRequestDetail:
+    """
+    Authenticated detail endpoint protected by API Gateway's Cognito JWT Authorizer.
+    Returns exact deliveryDetails strictly for admins, the requester, or the assigned volunteer.
+    """
     item = repo.get_request(request_id)
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aid request not found")

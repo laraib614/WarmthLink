@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { setAccessTokenProvider } from "@/lib/apiClient";
+import { setAccessTokenProvider, setDevAuthHeadersProvider } from "@/lib/apiClient";
 import {
   confirmSignUpWithCognito,
   createDevDemoUser,
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Wire live JWT retrieval into apiClient without persisting tokens inside apiClient
+  // Wire live JWT retrieval (and dev-only fallback headers when Cognito is unset)
   useEffect(() => {
     setAccessTokenProvider(async () => {
       if (envConfig.isCognitoConfigured) {
@@ -88,10 +88,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return accessToken;
     });
 
+    if (envConfig.isDev && !envConfig.isCognitoConfigured && user?.authMode === "dev-demo") {
+      setDevAuthHeadersProvider(() => ({
+        "X-Dev-User-Id": user.sub,
+        "X-Dev-User-Groups": user.roles.join(","),
+      }));
+    } else {
+      setDevAuthHeadersProvider(null);
+    }
+
     return () => {
       setAccessTokenProvider(null);
+      setDevAuthHeadersProvider(null);
     };
-  }, [accessToken]);
+  }, [accessToken, user]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const result = await signInWithCognito(email, password);

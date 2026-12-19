@@ -13,11 +13,22 @@ export class ApiError extends Error {
 }
 
 export type AccessTokenProvider = () => Promise<string | null> | string | null;
+export type DevAuthHeadersProvider = () => Record<string, string> | null;
 
 let tokenProvider: AccessTokenProvider | null = null;
+let devAuthHeadersProvider: DevAuthHeadersProvider | null = null;
 
 export function setAccessTokenProvider(provider: AccessTokenProvider | null): void {
   tokenProvider = provider;
+}
+
+/**
+ * Registers local development auth headers (X-Dev-User-Id / X-Dev-User-Groups)
+ * strictly for ENV=local backend testing when Cognito is not configured.
+ * Ignored outside development or whenever Cognito is active.
+ */
+export function setDevAuthHeadersProvider(provider: DevAuthHeadersProvider | null): void {
+  devAuthHeadersProvider = provider;
 }
 
 export interface ApiRequestOptions {
@@ -107,14 +118,33 @@ export async function apiRequest<T>(
     headers["Content-Type"] = "application/json";
   }
 
+  let hasAuthIdentity = false;
+
   if (tokenProvider) {
     const token = await tokenProvider();
     if (token) {
       headers.Authorization = `Bearer ${token}`;
-    } else if (requireAuth) {
-      throw new ApiError("Authentication is required for this action.", 401, "UNAUTHENTICATED");
+      hasAuthIdentity = true;
     }
-  } else if (requireAuth) {
+  }
+
+  if (
+    !hasAuthIdentity &&
+    envConfig.isDev &&
+    !envConfig.isCognitoConfigured &&
+    devAuthHeadersProvider
+  ) {
+    const devHeaders = devAuthHeadersProvider();
+    if (devHeaders && devHeaders["X-Dev-User-Id"]) {
+      headers["X-Dev-User-Id"] = devHeaders["X-Dev-User-Id"];
+      if (devHeaders["X-Dev-User-Groups"]) {
+        headers["X-Dev-User-Groups"] = devHeaders["X-Dev-User-Groups"];
+      }
+      hasAuthIdentity = true;
+    }
+  }
+
+  if (!hasAuthIdentity && requireAuth) {
     throw new ApiError("Authentication is required for this action.", 401, "UNAUTHENTICATED");
   }
 
