@@ -1,14 +1,13 @@
 import { ArrowLeft, Compass, Home, Search } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { AppFooter } from "@/components/shared/AppFooter";
 
 export function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+    <div className="bg-background">
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center px-4 py-20 text-center sm:px-6">
         <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-peach text-coral shadow-xs">
           <Compass className="h-8 w-8" aria-hidden="true" />
         </div>
@@ -42,9 +41,7 @@ export function NotFoundPage() {
             <span>Go Back</span>
           </Button>
         </div>
-      </main>
-
-      <AppFooter />
+      </div>
     </div>
   );
 }

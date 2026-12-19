@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/warmthlink";
-import { AppFooter } from "@/components/shared/AppFooter";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 
@@ -113,8 +112,8 @@ export function HowItWorksPage() {
   const ActiveIcon = currentGuide.icon;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="bg-background">
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Header */}
         <section className="max-w-3xl space-y-3">
           <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
@@ -256,9 +255,7 @@ export function HowItWorksPage() {
             <Link to="/privacy">Read Privacy & Safety</Link>
           </Button>
         </section>
-      </main>
-
-      <AppFooter />
+      </div>
     </div>
   );
 }

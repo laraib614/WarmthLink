@@ -7,8 +7,13 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { CategorySummaryChart } from "@/components/shared/CategorySummaryChart";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -71,7 +76,7 @@ export function AdminTriagePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="space-y-1">
         <div className="flex items-center gap-2 text-navy">
           <ClipboardCheck className="h-6 w-6 text-primary" aria-hidden="true" />
@@ -128,6 +133,9 @@ export function AdminTriagePage() {
         )}
       </section>
 
+      {/* Real-Data Recharts Category Breakdown */}
+      <CategorySummaryChart />
+
       {feedback && (
         <Alert variant="success">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -143,15 +151,15 @@ export function AdminTriagePage() {
       )}
 
       {requestsQuery.isError && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Unable to Load Triage Queue</AlertTitle>
-          <AlertDescription>
-            {requestsQuery.error instanceof Error
+        <ErrorBanner
+          title="Unable to Load Triage Queue"
+          message={
+            requestsQuery.error instanceof Error
               ? requestsQuery.error.message
-              : "Request list could not be loaded."}
-          </AlertDescription>
-        </Alert>
+              : "Request list could not be loaded."
+          }
+          onRetry={() => void requestsQuery.refetch()}
+        />
       )}
 
       <Card>
@@ -164,14 +172,13 @@ export function AdminTriagePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {requestsQuery.isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
+            <LoadingSkeleton variant="list" count={3} label="Loading triage queue..." />
           ) : items.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              No requests found in the system.
-            </p>
+            <EmptyState
+              icon={ClipboardCheck}
+              title="No requests in queue"
+              description="Submitted aid requests will appear here for coordinator verification."
+            />
           ) : (
             items.map((request) => (
               <div
@@ -186,21 +193,8 @@ export function AdminTriagePage() {
                     >
                       {request.title}
                     </Link>
-                    <Badge
-                      variant={
-                        request.status === "delivered"
-                          ? "success"
-                          : request.status === "pending"
-                            ? "warning"
-                            : "secondary"
-                      }
-                      className="capitalize"
-                    >
-                      {request.status}
-                    </Badge>
-                    <Badge variant={request.urgencyAdvisory === "high" ? "danger" : "outline"}>
-                      AI Advisory: {request.urgencyAdvisory}
-                    </Badge>
+                    <StatusBadge status={request.status} />
+                    <UrgencyBadge urgency={request.urgencyAdvisory} />
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Area: {request.neighborhood} · Category: {request.category.replace("_", " ")} ·

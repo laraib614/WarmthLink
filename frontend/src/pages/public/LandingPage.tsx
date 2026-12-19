@@ -12,7 +12,6 @@ import {
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AppFooter } from "@/components/shared/AppFooter";
 import { CategorySummaryChart } from "@/components/shared/CategorySummaryChart";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
@@ -67,8 +66,8 @@ const QUICK_STEPS = [
 
 export function LandingPage({ requestAidPath }: LandingPageProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="flex-1">
+    <div className="bg-background">
+      <div>
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-peach/70 via-cream to-cream">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
@@ -240,9 +239,7 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
             </div>
           </div>
         </section>
-      </main>
-
-      <AppFooter />
+      </div>
     </div>
   );
 }

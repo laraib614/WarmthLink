@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Flame, LogIn, LogOut, Menu, X } from "lucide-react";
+import { AppFooter } from "@/components/shared/AppFooter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
@@ -9,6 +10,7 @@ interface NavItem {
   to: string;
   label: string;
   visible: boolean;
+  end?: boolean;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -17,7 +19,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems: NavItem[] = [
-    { to: "/browse", label: "Community Map & Aid", visible: true },
+    { to: "/", label: "Home", visible: true, end: true },
+    { to: "/browse", label: "Browse Aid", visible: true },
+    { to: "/map", label: "Area Map", visible: true },
+    { to: "/how-it-works", label: "How It Works", visible: true },
     {
       to: "/requests/new",
       label: "Request Aid",
@@ -25,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     },
     {
       to: "/volunteer",
-      label: "Volunteer Deliveries",
+      label: "Volunteer Queue",
       visible: hasRole(["volunteer", "admin"]),
     },
     {
@@ -44,9 +49,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-navy/80 bg-navy text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <Link
-            to="/browse"
+            to="/"
             className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight text-white"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-white">
@@ -55,11 +60,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             WarmthLink
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.end}
                 className={({ isActive }) =>
                   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                     isActive
@@ -73,12 +79,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             {isAuthenticated && user ? (
               <>
                 <div className="text-right">
                   <div className="text-xs font-medium text-white">{user.name}</div>
-                  <Badge className="bg-amber/20 text-amber border-amber/30 text-[10px] capitalize">
+                  <Badge className="border-amber/30 bg-amber/20 text-[10px] capitalize text-amber">
                     {user.primaryRole}
                   </Badge>
                 </div>
@@ -107,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-white hover:bg-white/10 hover:text-white md:hidden"
+            className="text-white hover:bg-white/10 hover:text-white lg:hidden"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -117,12 +123,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-white/10 bg-navy px-4 pb-4 pt-2 md:hidden">
+          <div className="border-t border-white/10 bg-navy px-4 pb-4 pt-2 lg:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  end={item.end}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     `rounded-md px-3 py-2 text-sm font-medium ${
@@ -162,12 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-border bg-card py-5 text-xs text-muted-foreground">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
-          <span>WarmthLink — Privacy-first community aid coordination</span>
-          <span>Exact addresses are never exposed publicly · AI recommendations are advisory only</span>
-        </div>
-      </footer>
+      <AppFooter />
     </div>
   );
 }

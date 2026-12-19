@@ -2,18 +2,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "@/context/AuthContext";
 import { resetMockStore } from "@/lib/mockData";
 import { AdminTriagePage } from "@/pages/app/AdminTriagePage";
 
-describe("AdminTriagePage", () => {
+vi.mock("@/components/shared/CategorySummaryChart", () => ({
+  CategorySummaryChart: () => <div data-testid="category-summary-chart">Category Chart</div>,
+}));
+
+describe("AdminTriagePage (integrated with shared chart & badges)", () => {
   afterEach(() => {
     window.sessionStorage.clear();
     resetMockStore();
   });
 
-  it("allows an admin to verify a pending request and assign a volunteer", async () => {
+  it("renders summary chart and allows admin to verify and assign a volunteer", async () => {
     window.sessionStorage.setItem("warmthlink_dev_demo_role", "admin");
     const user = userEvent.setup();
     const client = new QueryClient();
@@ -28,6 +32,7 @@ describe("AdminTriagePage", () => {
       </QueryClientProvider>
     );
 
+    expect(await screen.findByTestId("category-summary-chart")).toBeInTheDocument();
     expect(
       await screen.findByText(/Weekly pantry essentials and infant formula/i)
     ).toBeInTheDocument();

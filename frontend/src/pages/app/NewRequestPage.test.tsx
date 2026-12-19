@@ -12,12 +12,12 @@ vi.mock("@/components/map/LocationPinPicker", () => ({
   LocationPinPicker: () => <div data-testid="mock-pin-picker">Approximate Map Zone</div>,
 }));
 
-describe("NewRequestPage", () => {
+describe("NewRequestPage (integrated with AidRequestForm)", () => {
   afterEach(() => {
     resetMockStore();
   });
 
-  it("extracts an advisory AI draft and populates form fields only after explicit user click", async () => {
+  it("extracts an advisory AI draft and populates AidRequestForm only after explicit user click", async () => {
     const user = userEvent.setup();
     const client = new QueryClient();
 
@@ -47,17 +47,17 @@ describe("NewRequestPage", () => {
     expect(await screen.findByText(/Suggested Draft \(Advisory\)/i)).toBeInTheDocument();
 
     // Form title stays empty until user explicitly clicks "Apply Draft"
-    const titleInput = screen.getByLabelText(/Request Title/i) as HTMLInputElement;
+    const titleInput = document.getElementById("aid-title") as HTMLInputElement;
     expect(titleInput.value).toBe("");
 
     await user.click(screen.getByRole("button", { name: /Apply Draft to Form Below/i }));
     expect(titleInput.value).toMatch(/Urgent: freezing tonight/i);
 
     // Fill required neighborhood and private delivery address, then submit
-    fireEvent.change(screen.getByLabelText(/General Neighborhood/i), {
+    fireEvent.change(document.getElementById("aid-neighborhood") as HTMLInputElement, {
       target: { value: "Northside District" },
     });
-    fireEvent.change(screen.getByLabelText(/Exact Delivery Address/i), {
+    fireEvent.change(document.getElementById("req-exact-address") as HTMLInputElement, {
       target: { value: "214 Maplewood Ave, Apt 3B" },
     });
     await user.click(screen.getByRole("button", { name: /Submit Aid Request/i }));

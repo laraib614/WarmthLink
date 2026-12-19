@@ -1,20 +1,28 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AdminTriagePage } from "@/pages/app/AdminTriagePage";
+import { BrowseRequestsPage } from "@/pages/app/BrowseRequestsPage";
 import { CommunityMapPage } from "@/pages/app/CommunityMapPage";
 import { LoginPage } from "@/pages/app/LoginPage";
 import { NewRequestPage } from "@/pages/app/NewRequestPage";
 import { RequestDetailPage } from "@/pages/app/RequestDetailPage";
 import { VolunteerDeliveryPage } from "@/pages/app/VolunteerDeliveryPage";
+import { HowItWorksPage } from "@/pages/public/HowItWorksPage";
+import { LandingPage } from "@/pages/public/LandingPage";
+import { NotFoundPage } from "@/pages/public/NotFoundPage";
+import { PrivacySafetyPage } from "@/pages/public/PrivacySafetyPage";
 
 export function App() {
   return (
     <BrowserRouter>
       <AppShell>
         <Routes>
-          <Route path="/" element={<Navigate to="/browse" replace />} />
-          <Route path="/browse" element={<CommunityMapPage />} />
+          <Route path="/" element={<LandingPage requestAidPath="/requests/new" />} />
+          <Route path="/browse" element={<BrowseRequestsPage />} />
+          <Route path="/map" element={<CommunityMapPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/privacy" element={<PrivacySafetyPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/requests/new"
@@ -41,7 +49,7 @@ export function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<Navigate to="/browse" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </AppShell>
     </BrowserRouter>

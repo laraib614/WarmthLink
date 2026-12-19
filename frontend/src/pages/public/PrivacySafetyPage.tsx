@@ -12,7 +12,6 @@ import {
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AppFooter } from "@/components/shared/AppFooter";
 
 const COMMITMENTS = [
   {
@@ -55,8 +54,8 @@ const COMMITMENTS = [
 
 export function PrivacySafetyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="bg-background">
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
         {/* Header */}
         <section className="max-w-3xl space-y-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-navy">
@@ -166,9 +165,7 @@ export function PrivacySafetyPage() {
             <Link to="/how-it-works">See How It Works</Link>
           </Button>
         </section>
-      </main>
-
-      <AppFooter />
+      </div>
     </div>
   );
 }

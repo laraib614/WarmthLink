@@ -17,6 +17,7 @@ export default defineConfig({
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "query-forms": ["@tanstack/react-query", "react-hook-form", "@hookform/resolvers", "zod"],
           "maps-vendor": ["leaflet", "react-leaflet"],
+          "charts-vendor": ["recharts"],
           "cognito-vendor": ["amazon-cognito-identity-js"],
         },
       },

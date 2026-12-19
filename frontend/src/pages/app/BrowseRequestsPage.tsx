@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { HeartHandshake, Lock, SearchX, Sparkles } from "lucide-react";
+import { ExternalLink, HeartHandshake, Lock, Map as MapIcon, SearchX, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useRequests } from "@/hooks/useRequests";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import type { PublicAidRequest, RequestFiltersState } from "@/types/warmthlink";
 import { PledgeFormModal } from "@/components/forms/PledgeFormModal";
-import { AppFooter } from "@/components/shared/AppFooter";
+import { PrivacyAreaMap } from "@/components/map/PrivacyAreaMap";
 import { CategorySummaryChart } from "@/components/shared/CategorySummaryChart";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
@@ -22,10 +23,12 @@ const DEFAULT_FILTERS: RequestFiltersState = {
 };
 
 export function BrowseRequestsPage() {
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<RequestFiltersState>(DEFAULT_FILTERS);
   const [selectedRequest, setSelectedRequest] = useState<PublicAidRequest | null>(null);
   const [pledgeTarget, setPledgeTarget] = useState<PublicAidRequest | null>(null);
   const [showSummary, setShowSummary] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useRequests(filters);
   const createPledge = useCreatePledge();
@@ -43,8 +46,8 @@ export function BrowseRequestsPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="bg-background">
+      <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-2">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-navy">
@@ -66,15 +69,31 @@ export function BrowseRequestsPage() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setShowSummary((prev) => !prev)}
-            className="self-start md:self-auto"
-          >
-            {showSummary ? "Hide category chart" : "Show category chart"}
-          </Button>
+          <div className="flex flex-wrap gap-2 self-start md:self-auto">
+            <Button
+              type="button"
+              variant={showMap ? "secondary" : "outline"}
+              onClick={() => setShowMap((prev) => !prev)}
+            >
+              <MapIcon className="h-4 w-4" aria-hidden="true" />
+              {showMap ? "Hide area map" : "Show area map"}
+            </Button>
+            <Button
+              type="button"
+              variant={showSummary ? "secondary" : "outline"}
+              onClick={() => setShowSummary((prev) => !prev)}
+            >
+              {showSummary ? "Hide category chart" : "Show category chart"}
+            </Button>
+          </div>
         </div>
+
+        {showMap && !isLoading && !isError && (
+          <PrivacyAreaMap
+            requests={requests}
+            onSelectRequest={(requestId) => navigate(`/requests/${requestId}`)}
+          />
+        )}
 
         {showSummary && <CategorySummaryChart />}
 
@@ -136,7 +155,7 @@ export function BrowseRequestsPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
 
       <RequestDetailModal
         request={selectedRequest}
@@ -145,6 +164,16 @@ export function BrowseRequestsPage() {
           if (!open) setSelectedRequest(null);
         }}
         onPledgeClick={handleOpenPledge}
+        actionSlot={
+          selectedRequest ? (
+            <Button asChild variant="secondary">
+              <Link to={`/requests/${selectedRequest.id}`}>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                <span>Full page</span>
+              </Link>
+            </Button>
+          ) : undefined
+        }
       />
 
       <PledgeFormModal
@@ -158,8 +187,6 @@ export function BrowseRequestsPage() {
           await createPledge.mutateAsync(values);
         }}
       />
-
-      <AppFooter />
     </div>
   );
 }
