@@ -8,6 +8,13 @@ import { useAuth } from "@/context/AuthContext";
 import { isValidInternalRedirect } from "@/lib/auth";
 import type { UserRole } from "@/types/warmthlink";
 
+const ROLE_DISPLAY_NAMES: Record<UserRole, string> = {
+  requester: "Community Member",
+  donor: "Donor",
+  volunteer: "Volunteer Driver",
+  admin: "Community Coordinator",
+};
+
 export interface ProtectedRouteProps {
   children: ReactNode;
   allowedRoles?: readonly UserRole[];
@@ -28,11 +35,14 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (!isAuthenticated) {
     const requestedPath = `${location.pathname}${location.search}`;
-    const safeRedirect = isValidInternalRedirect(requestedPath) ? requestedPath : "/";
+    const safeRedirect = isValidInternalRedirect(requestedPath) ? requestedPath : "/dashboard";
     return <Navigate to="/login" state={{ from: safeRedirect }} replace />;
   }
 
   if (allowedRoles && allowedRoles.length > 0 && !hasRole(allowedRoles)) {
+    const currentRoleLabel = user ? ROLE_DISPLAY_NAMES[user.primaryRole] : "Member";
+    const allowedLabels = allowedRoles.map((r) => ROLE_DISPLAY_NAMES[r]).join(" or ");
+
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <Card className="border-danger/30">
@@ -40,18 +50,18 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-danger/10 text-danger">
               <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             </div>
-            <CardTitle>Access Restricted</CardTitle>
-            <CardDescription>
-              Your current role (<strong>{user?.primaryRole}</strong>) does not have permission to
-              open this section. Required role: {allowedRoles.join(" or ")}.
+            <CardTitle>This Section Is Restricted</CardTitle>
+            <CardDescription className="leading-relaxed">
+              You are currently signed in as a <strong>{currentRoleLabel}</strong>. This page is
+              reserved for <strong>{allowedLabels}</strong> accounts to protect community privacy.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">
             <Button asChild variant="default">
-              <Link to="/browse">Browse Community Requests</Link>
+              <Link to="/dashboard">Go to My Workspace</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/">Return Home</Link>
+              <Link to="/browse">Browse Community Needs</Link>
             </Button>
           </CardContent>
         </Card>

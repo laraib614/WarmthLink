@@ -68,11 +68,12 @@ describe("auth utilities & security guards", () => {
     );
 
     // Unauthenticated user is redirected to LoginPage
-    expect(await screen.findByText(/WarmthLink Account/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome to WarmthLink/i)).toBeInTheDocument();
 
-    // Sign in as Donor in local dev mode -> should see 403 Access Restricted on /admin
-    await user.click(screen.getByRole("button", { name: /Donor/i }));
-    expect(await screen.findByText(/Access Restricted/i)).toBeInTheDocument();
+    // Sign in as Donor in quick-access mode -> should see restricted notice on /admin
+    const continueButtons = screen.getAllByRole("button", { name: /Continue/i });
+    await user.click(continueButtons[1]); // 2nd card is "Donate Supplies" (donor)
+    expect(await screen.findByText(/This Section Is Restricted/i)).toBeInTheDocument();
     expect(screen.queryByText(/Secret Admin Panel/i)).not.toBeInTheDocument();
   });
 });

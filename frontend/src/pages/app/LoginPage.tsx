@@ -3,9 +3,19 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { AlertCircle, CheckCircle2, Lock, ShieldCheck, UserCheck } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  HandHeart,
+  HeartHandshake,
+  Lock,
+  ShieldCheck,
+  Truck,
+  Users,
+} from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,11 +52,41 @@ type ConfirmValues = z.infer<typeof confirmSchema>;
 
 type AuthTab = "signin" | "signup" | "confirm";
 
-const DEMO_ROLES: { role: UserRole; label: string; summary: string }[] = [
-  { role: "requester", label: "Requester", summary: "Submit and track aid requests" },
-  { role: "donor", label: "Donor", summary: "Browse approximate areas & pledge" },
-  { role: "volunteer", label: "Volunteer", summary: "Deliver assigned aid requests" },
-  { role: "admin", label: "Admin / NGO", summary: "Verify requests & assign volunteers" },
+const QUICK_ACCESS_ROLES: {
+  role: UserRole;
+  title: string;
+  description: string;
+  icon: typeof HandHeart;
+  accentClass: string;
+}[] = [
+  {
+    role: "requester",
+    title: "Ask for Help",
+    description: "Submit a request for warm clothing, groceries, or heating help.",
+    icon: HandHeart,
+    accentClass: "bg-peach text-coral",
+  },
+  {
+    role: "donor",
+    title: "Donate Supplies",
+    description: "Explore local neighborhood needs and pledge matching items.",
+    icon: HeartHandshake,
+    accentClass: "bg-amber/20 text-warning",
+  },
+  {
+    role: "volunteer",
+    title: "Volunteer Driver",
+    description: "View your assigned deliveries and confirm completed drop-offs.",
+    icon: Truck,
+    accentClass: "bg-mist text-navy",
+  },
+  {
+    role: "admin",
+    title: "Community Coordinator",
+    description: "Review requests, verify needs, and assign trusted volunteers.",
+    icon: ClipboardCheck,
+    accentClass: "bg-success/15 text-success",
+  },
 ];
 
 export function LoginPage() {
@@ -59,7 +99,7 @@ export function LoginPage() {
   const [pendingEmail, setPendingEmail] = useState("");
 
   const rawFrom = (location.state as { from?: string } | null)?.from;
-  const redirectTarget = isValidInternalRedirect(rawFrom) ? rawFrom : "/browse";
+  const redirectTarget = isValidInternalRedirect(rawFrom) ? rawFrom : "/dashboard";
 
   const signInForm = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
@@ -93,16 +133,20 @@ export function LoginPage() {
     try {
       const result = await signUp(values.email, values.password, values.fullName);
       if (result.userConfirmed) {
-        setStatusMessage("Account created. You can sign in now.");
+        setStatusMessage("Your account is ready. You can sign in below.");
         setTab("signin");
       } else {
         setPendingEmail(values.email);
         confirmForm.setValue("email", values.email);
-        setStatusMessage("Verification code sent to your email. Enter it below to activate your account.");
+        setStatusMessage(
+          "We sent a 6-digit verification code to your email. Enter it below to finish setup."
+        );
         setTab("confirm");
       }
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Registration could not be completed.");
+      setErrorMessage(
+        err instanceof Error ? err.message : "We could not create your account right now."
+      );
     }
   }
 
@@ -111,66 +155,110 @@ export function LoginPage() {
     setStatusMessage(null);
     try {
       await confirmSignUp(values.email, values.code);
-      setStatusMessage("Email verified. Please sign in with your password.");
+      setStatusMessage("Email verified! Sign in with your password to continue.");
       signInForm.setValue("email", values.email);
       setTab("signin");
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : "Could not verify code.");
+      setErrorMessage(err instanceof Error ? err.message : "Verification code did not match.");
     }
   }
 
-  function handleDemoSignIn(role: UserRole) {
+  function handleRoleAccess(role: UserRole) {
     setErrorMessage(null);
     signInDemoRole(role);
-    const roleDefaultRoute: Record<UserRole, string> = {
-      requester: "/requests/new",
-      donor: "/browse",
-      volunteer: "/volunteer",
-      admin: "/admin",
-    };
-    navigate(rawFrom && isValidInternalRedirect(rawFrom) ? rawFrom : roleDefaultRoute[role], {
+    navigate(rawFrom && isValidInternalRedirect(rawFrom) ? rawFrom : "/dashboard", {
       replace: true,
     });
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <Card>
-        <CardHeader className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-navy">
-              <Lock className="h-5 w-5 text-primary" aria-hidden="true" />
-              <CardTitle>WarmthLink Account</CardTitle>
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
+      <div className="grid overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:grid-cols-12">
+        {/* Left Welcome & Trust Panel */}
+        <aside className="flex flex-col justify-between bg-navy p-8 text-white lg:col-span-5">
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber">
+                Community Aid Network
+              </p>
+              <h1 className="font-heading text-2xl font-bold leading-snug sm:text-3xl">
+                Welcome to WarmthLink
+              </h1>
+              <p className="text-sm leading-relaxed text-white/80">
+                Sign in to ask for support, donate needed items, or help coordinate safe
+                neighborhood deliveries.
+              </p>
             </div>
-            <Badge variant={isCognitoConfigured ? "success" : "warning"}>
-              {isCognitoConfigured ? "Cognito Active" : "Local Dev Mode"}
-            </Badge>
-          </div>
-          <CardDescription>
-            Sign in to submit aid requests, pledge support, or coordinate verified deliveries.
-          </CardDescription>
-        </CardHeader>
 
-        <CardContent className="space-y-5">
+            <ul className="space-y-4 text-sm text-white/90">
+              <li className="flex items-start gap-3">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+                <span>
+                  <strong>Home addresses stay private.</strong> Public pages only ever show your
+                  general neighborhood.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Users className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+                <span>
+                  <strong>People review every request.</strong> Local coordinators check needs and
+                  assign verified volunteers.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+                <span>
+                  <strong>Clear, separate workspaces.</strong> Each role sees only the tools and
+                  details they need.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <p className="mt-8 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/70">
+            New accounts start with community access to ask for help or donate supplies. Volunteer
+            and coordinator permissions are approved by our local team for everyone&apos;s safety.
+          </p>
+        </aside>
+
+        {/* Right Sign-In / Role Access Area */}
+        <div className="p-6 sm:p-8 lg:col-span-7">
           {errorMessage && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" className="mb-5">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Authentication Notice</AlertTitle>
+              <AlertTitle>Please Check Your Details</AlertTitle>
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
 
           {statusMessage && (
-            <Alert variant="success">
+            <Alert variant="success" className="mb-5">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Update</AlertTitle>
+              <AlertTitle>Updated</AlertTitle>
               <AlertDescription>{statusMessage}</AlertDescription>
             </Alert>
           )}
 
           {isCognitoConfigured ? (
-            <>
-              <div className="grid grid-cols-2 gap-2 rounded-md bg-secondary p-1" role="tablist">
+            <div className="space-y-6">
+              <div className="space-y-1">
+                <h2 className="font-heading text-xl font-bold text-navy">
+                  {tab === "signin"
+                    ? "Sign in to your account"
+                    : tab === "signup"
+                      ? "Create a free account"
+                      : "Verify your email"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {tab === "signin"
+                    ? "Enter your email and password to open your workspace."
+                    : tab === "signup"
+                      ? "Join WarmthLink in less than a minute."
+                      : "Enter the code we emailed to activate your account."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary p-1" role="tablist">
                 <Button
                   type="button"
                   variant={tab === "signin" ? "default" : "ghost"}
@@ -200,9 +288,13 @@ export function LoginPage() {
               </div>
 
               {tab === "signin" && (
-                <form onSubmit={signInForm.handleSubmit(handleSignIn)} className="space-y-4" noValidate>
+                <form
+                  onSubmit={signInForm.handleSubmit(handleSignIn)}
+                  className="space-y-4"
+                  noValidate
+                >
                   <div className="space-y-1.5">
-                    <Label htmlFor="signin-email">Email</Label>
+                    <Label htmlFor="signin-email">Email Address</Label>
                     <Input
                       id="signin-email"
                       type="email"
@@ -232,14 +324,23 @@ export function LoginPage() {
                     )}
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={signInForm.formState.isSubmitting}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    disabled={signInForm.formState.isSubmitting}
+                  >
                     {signInForm.formState.isSubmitting ? "Signing in..." : "Sign In"}
                   </Button>
                 </form>
               )}
 
               {tab === "signup" && (
-                <form onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-4" noValidate>
+                <form
+                  onSubmit={signUpForm.handleSubmit(handleSignUp)}
+                  className="space-y-4"
+                  noValidate
+                >
                   <div className="space-y-1.5">
                     <Label htmlFor="signup-name">Full Name</Label>
                     <Input
@@ -257,7 +358,7 @@ export function LoginPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-email">Email</Label>
+                    <Label htmlFor="signup-email">Email Address</Label>
                     <Input
                       id="signup-email"
                       type="email"
@@ -273,7 +374,7 @@ export function LoginPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-password">Password</Label>
+                    <Label htmlFor="signup-password">Create a Password</Label>
                     <Input
                       id="signup-password"
                       type="password"
@@ -281,7 +382,7 @@ export function LoginPage() {
                       {...signUpForm.register("password")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      At least 8 characters, including an uppercase letter and a number.
+                      Use at least 8 characters with one capital letter and one number.
                     </p>
                     {signUpForm.formState.errors.password && (
                       <p className="text-xs text-danger" role="alert">
@@ -290,20 +391,29 @@ export function LoginPage() {
                     )}
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={signUpForm.formState.isSubmitting}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    disabled={signUpForm.formState.isSubmitting}
+                  >
                     {signUpForm.formState.isSubmitting ? "Creating account..." : "Create Account"}
                   </Button>
                 </form>
               )}
 
               {tab === "confirm" && (
-                <form onSubmit={confirmForm.handleSubmit(handleConfirm)} className="space-y-4" noValidate>
+                <form
+                  onSubmit={confirmForm.handleSubmit(handleConfirm)}
+                  className="space-y-4"
+                  noValidate
+                >
                   <div className="space-y-1.5">
-                    <Label htmlFor="confirm-email">Email</Label>
+                    <Label htmlFor="confirm-email">Email Address</Label>
                     <Input id="confirm-email" type="email" {...confirmForm.register("email")} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="confirm-code">Verification Code</Label>
+                    <Label htmlFor="confirm-code">6-Digit Verification Code</Label>
                     <Input
                       id="confirm-code"
                       type="text"
@@ -317,64 +427,83 @@ export function LoginPage() {
                       </p>
                     )}
                   </div>
-                  <Button type="submit" className="w-full" disabled={confirmForm.formState.isSubmitting}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    disabled={confirmForm.formState.isSubmitting}
+                  >
                     {confirmForm.formState.isSubmitting ? "Verifying..." : "Verify Email"}
                   </Button>
                 </form>
               )}
-            </>
+            </div>
           ) : envConfig.isDev ? (
-            <div className="space-y-3">
-              <Alert>
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
-                <AlertTitle>Local Development Preview</AlertTitle>
-                <AlertDescription>
-                  Cognito environment variables are not set yet. Select a local test role to verify
-                  role-based views. This option is automatically disabled in production builds.
-                </AlertDescription>
-              </Alert>
-
-              <div className="grid gap-2">
-                {DEMO_ROLES.map((item) => (
-                  <Button
-                    key={item.role}
-                    type="button"
-                    variant="outline"
-                    className="h-auto justify-between px-4 py-3 text-left"
-                    onClick={() => handleDemoSignIn(item.role)}
-                  >
-                    <div>
-                      <div className="font-semibold text-navy">{item.label}</div>
-                      <div className="text-xs font-normal text-muted-foreground">{item.summary}</div>
-                    </div>
-                    <Badge variant="secondary">{item.role}</Badge>
-                  </Button>
-                ))}
+            <div className="space-y-5">
+              <div className="space-y-1">
+                <h2 className="font-heading text-xl font-bold text-navy">
+                  Choose how you&apos;d like to continue
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Select a workspace below to explore how WarmthLink works for each community role.
+                </p>
               </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {QUICK_ACCESS_ROLES.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Card
+                      key={item.role}
+                      className="flex flex-col justify-between border-border transition-colors hover:border-coral/60"
+                    >
+                      <CardHeader className="space-y-2.5 pb-3">
+                        <div
+                          className={`flex h-10 w-10 items-center justify-center rounded-lg ${item.accentClass}`}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <CardTitle className="text-base text-navy">{item.title}</CardTitle>
+                        <CardDescription className="text-xs leading-relaxed">
+                          {item.description}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="w-full justify-between"
+                          onClick={() => handleRoleAccess(item.role)}
+                        >
+                          <span>Continue</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              <Separator />
+
+              <p className="text-xs text-muted-foreground">
+                Quick preview access is active on this local setup. When live accounts are enabled,
+                this screen displays standard email and password sign-in.
+              </p>
             </div>
           ) : (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Authentication Unavailable</AlertTitle>
+              <AlertTitle>Sign-In Temporarily Unavailable</AlertTitle>
               <AlertDescription>
-                Amazon Cognito configuration is missing for this deployment. Contact the site
-                administrator.
+                Account sign-in is being configured. Please check back shortly or contact our
+                community coordinator.
               </AlertDescription>
             </Alert>
           )}
-
-          <Separator />
-
-          <div className="flex items-start gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-            <p>
-              Self-registered accounts start with standard community access. Volunteer and Admin /
-              NGO permissions are verified and assigned strictly by an administrator via Cognito
-              Groups.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
