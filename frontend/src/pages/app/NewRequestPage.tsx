@@ -89,12 +89,9 @@ export function NewRequestPage() {
 
   const aiAssistSlot = (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-navy">
-          <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
-          <span>Quick-Fill Helper (Optional)</span>
-        </div>
-        <Badge variant="warning">Draft Only — You Review Everything</Badge>
+      <div className="flex items-center gap-2 text-sm font-semibold text-navy">
+        <Sparkles className="h-4 w-4 text-warning" aria-hidden="true" />
+        <span>Quick-Fill Helper (Optional)</span>
       </div>
 
       <div className="space-y-1.5">
@@ -107,7 +104,7 @@ export function NewRequestPage() {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div>
         <Button
           type="button"
           variant="secondary"
@@ -117,9 +114,6 @@ export function NewRequestPage() {
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           {aiParseMutation.isPending ? "Preparing draft..." : "Fill Form Suggestions"}
         </Button>
-        <span className="text-xs text-muted-foreground">
-          Nothing is submitted until you review and click Submit below.
-        </span>
       </div>
 
       {aiParseMutation.isError && (

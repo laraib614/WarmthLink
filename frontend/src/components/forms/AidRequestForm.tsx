@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Lock, Plus, Send, Sparkles, X } from "lucide-react";
+import { AlertCircle, Plus, Send, X } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -181,21 +181,16 @@ export function AidRequestForm({
 
   return (
     <Card className={cn("border-border bg-card shadow-xs", className)}>
-      <CardHeader className="space-y-1.5 border-b border-border/70 bg-cream/50">
-        <CardTitle className="text-xl font-bold text-navy">Submit an Aid Request</CardTitle>
+      <CardHeader className="space-y-1 border-b border-border/70 bg-cream/50">
+        <CardTitle className="text-xl font-bold text-navy">Request Details</CardTitle>
         <CardDescription>
-          Share what support is needed. Every request is reviewed by a human coordinator before
-          being verified for community support.
+          Tell your community which items would help and select your general neighborhood.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-6 pt-6">
         {aiAssistSlot && (
-          <div className="rounded-lg border border-amber/40 bg-peach/45 p-4">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-navy">
-              <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-              <span>Optional AI Assist (Advisory Only)</span>
-            </div>
+          <div className="rounded-lg border border-amber/40 bg-peach/40 p-4">
             {aiAssistSlot}
           </div>
         )}
@@ -420,14 +415,7 @@ export function AidRequestForm({
             </div>
           )}
 
-          <div className="flex flex-col gap-4 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="inline-flex max-w-md items-start gap-2 text-xs leading-relaxed text-slate">
-              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral" aria-hidden="true" />
-              <span>
-                Only your general neighborhood is shown publicly. Exact delivery details are
-                protected and shared solely with an assigned volunteer after verification.
-              </span>
-            </p>
+          <div className="flex justify-end border-t border-border/70 pt-5">
             <Button type="submit" size="lg" disabled={isSubmitting} className="shrink-0">
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{isSubmitting ? "Submitting..." : submitLabel}</span>

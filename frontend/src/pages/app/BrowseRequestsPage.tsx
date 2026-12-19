@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, HeartHandshake, Lock, Map as MapIcon, SearchX, Sparkles } from "lucide-react";
+import { ExternalLink, HeartHandshake, Map as MapIcon, SearchX } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useRequests } from "@/hooks/useRequests";
@@ -54,19 +54,8 @@ export function BrowseRequestsPage() {
               Community Needs
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
-              See what neighbors need in your area. Offer matching items directly and local
-              volunteers will coordinate safe drop-offs.
+              Browse open requests near you and offer items directly.
             </p>
-            <div className="flex flex-wrap gap-2 pt-1 text-xs text-slate">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1">
-                <Lock className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-                <span>General neighborhoods only</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1">
-                <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-                <span>Every request reviewed by coordinators</span>
-              </span>
-            </div>
           </div>
 
           <div className="flex flex-wrap gap-2 self-start md:self-auto">

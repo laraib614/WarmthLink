@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
-import { Lock, MapPin, PackageCheck, Truck } from "lucide-react";
+import { MapPin, PackageCheck, Truck } from "lucide-react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,15 +57,6 @@ export function VolunteerDeliveryPage() {
       </section>
 
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-        <Alert>
-          <Lock className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Please Keep Neighbor Addresses Confidential</AlertTitle>
-          <AlertDescription>
-            Exact home addresses are visible only on your assigned delivery page. Please avoid
-            taking screenshots or sharing private addresses outside WarmthLink.
-          </AlertDescription>
-        </Alert>
-
         {assignedQuery.isError && (
           <ErrorBanner
             title="Could not load your deliveries"

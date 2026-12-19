@@ -180,7 +180,7 @@ export function RequestFilters({
 
         <div className="space-y-1.5 lg:col-span-2">
           <Label htmlFor="request-filter-urgency" className="text-xs text-slate">
-            Urgency (Advisory)
+            Priority
           </Label>
           <Select
             value={filters.urgency ?? "all"}
@@ -188,7 +188,7 @@ export function RequestFilters({
               onChange({ ...filters, urgency: value as UrgencyLevel | "all" })
             }
           >
-            <SelectTrigger id="request-filter-urgency" aria-label="Filter by advisory urgency">
+            <SelectTrigger id="request-filter-urgency" aria-label="Filter by priority">
               <SelectValue placeholder="All levels" />
             </SelectTrigger>
             <SelectContent>

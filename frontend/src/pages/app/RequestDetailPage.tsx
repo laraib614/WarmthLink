@@ -177,16 +177,12 @@ export function RequestDetailPage() {
       {request.deliveryDetails ? (
         <Card className="border-success/30 bg-card">
           <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Lock className="h-5 w-5 text-success" aria-hidden="true" />
-                <CardTitle>Private Delivery Address</CardTitle>
-              </div>
-              <Badge variant="success">Authorized Access</Badge>
+            <div className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-success" aria-hidden="true" />
+              <CardTitle>Private Delivery Address</CardTitle>
             </div>
             <CardDescription>
-              Shared privately with you for this delivery. Click below when you are ready to view
-              the address.
+              Click below when you are ready to view the delivery address.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -239,14 +235,10 @@ export function RequestDetailPage() {
           </CardContent>
         </Card>
       ) : (
-        <Alert>
-          <Lock className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Home Address Kept Private</AlertTitle>
-          <AlertDescription>
-            Exact street details stay hidden on public pages and are shared only with the verified
-            volunteer assigned to deliver this request.
-          </AlertDescription>
-        </Alert>
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Home address kept private — available only to the assigned volunteer.</span>
+        </p>
       )}
 
       <PledgeFormModal

@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/context/AuthContext";
 import { isValidInternalRedirect } from "@/lib/auth";
 import { envConfig } from "@/lib/env";
@@ -214,11 +213,6 @@ export function LoginPage() {
               </li>
             </ul>
           </div>
-
-          <p className="mt-8 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/70">
-            New accounts start with community access to ask for help or donate supplies. Volunteer
-            and coordinator permissions are approved by our local team for everyone&apos;s safety.
-          </p>
         </aside>
 
         {/* Right Sign-In / Role Access Area */}
@@ -484,13 +478,6 @@ export function LoginPage() {
                   );
                 })}
               </div>
-
-              <Separator />
-
-              <p className="text-xs text-muted-foreground">
-                Quick preview access is active on this local setup. When live accounts are enabled,
-                this screen displays standard email and password sign-in.
-              </p>
             </div>
           ) : (
             <Alert variant="destructive">

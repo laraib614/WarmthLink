@@ -1,4 +1,4 @@
-import { HeartHandshake, Lock, Sparkles } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 
@@ -20,19 +20,9 @@ export function AppFooter() {
               <span>WarmthLink</span>
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-white/80">
-              Privacy-first community aid coordination connecting neighbors in need with donors,
-              verified volunteers, and local coordinators.
+              Community aid coordination connecting neighbors with donors, volunteers, and local
+              coordinators.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1 text-xs text-white/80">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
-                <Lock className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
-                Home addresses kept private
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
-                <Sparkles className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
-                Reviewed by local coordinators
-              </span>
-            </div>
           </div>
 
           <div className="space-y-3">
@@ -80,8 +70,7 @@ export function AppFooter() {
         <Separator className="my-8 bg-white/15" />
 
         <div className="flex flex-col gap-2 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} WarmthLink. Built for safe, community-led aid coordination.</p>
-          <p>Exact addresses are never displayed on public pages or public maps.</p>
+          <p>© {year} WarmthLink. Community-led aid coordination.</p>
         </div>
       </div>
     </footer>

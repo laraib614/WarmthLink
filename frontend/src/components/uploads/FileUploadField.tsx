@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { AlertCircle, CheckCircle2, FileText, Lock, Trash2, Upload } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Trash2, Upload } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -128,11 +128,6 @@ export function FileUploadField({
           <AlertDescription>{localError}</AlertDescription>
         </Alert>
       )}
-
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Lock className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-        Attachments stay strictly private and are never shown publicly.
-      </p>
     </div>
   );
 }

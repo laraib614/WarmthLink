@@ -1,7 +1,7 @@
 import "leaflet/dist/leaflet.css";
 import { useState } from "react";
 import { Circle, MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { MapPin, Search, ShieldCheck } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -124,18 +124,12 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
         </MapContainer>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          {value
-            ? "General neighborhood area selected"
-            : "Tap anywhere on the map or search your neighborhood above."}
-        </span>
-        <span className="inline-flex items-center gap-1 text-success">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Your exact home stays private
-        </span>
-      </div>
+      <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        {value
+          ? "Neighborhood area selected."
+          : "Tap the map or search your neighborhood above."}
+      </p>
     </div>
   );
 }

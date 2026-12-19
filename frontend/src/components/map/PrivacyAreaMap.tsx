@@ -1,7 +1,6 @@
 import "leaflet/dist/leaflet.css";
 import { useMemo } from "react";
 import { Circle, MapContainer, Popup, TileLayer } from "react-leaflet";
-import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   approximateCoordinates,
@@ -108,14 +107,9 @@ export function PrivacyAreaMap({
         </MapContainer>
       </div>
 
-      <div className="flex items-start gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-        <p>
-          <strong>Privacy Protected:</strong> Shaded circles show general neighborhoods only. Exact
-          street addresses are never shown on public maps and are shared solely with the assigned
-          volunteer.
-        </p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        Shaded areas indicate general neighborhoods to protect recipient privacy.
+      </p>
     </div>
   );
 }

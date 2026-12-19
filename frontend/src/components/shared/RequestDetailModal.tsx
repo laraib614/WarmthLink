@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Calendar, HeartHandshake, Lock, MapPin, Sparkles, Tag } from "lucide-react";
+import { Calendar, HeartHandshake, MapPin, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -96,30 +96,6 @@ export function RequestDetailModal({
                 ) : (
                   <p className="text-xs text-slate">No individual items listed.</p>
                 )}
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-lg border border-border bg-mist/60 p-3.5">
-                  <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy">
-                    <Lock className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-                    <span>Privacy Protected</span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-slate">
-                    Only the approximate neighborhood is shown publicly. Exact street addresses are
-                    shared strictly with the assigned volunteer after coordinator verification.
-                  </p>
-                </div>
-
-                <div className="rounded-lg border border-border bg-peach/50 p-3.5">
-                  <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-navy">
-                    <Sparkles className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
-                    <span>Coordinator Reviewed</span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-slate">
-                    Priority badges are helpful suggestions only. Real local coordinators review,
-                    verify, and coordinate every neighbor&apos;s request.
-                  </p>
-                </div>
               </div>
             </div>
 

@@ -3,7 +3,6 @@ import {
   EyeOff,
   FileLock2,
   KeyRound,
-  Lock,
   MapPin,
   ScrollText,
   ShieldCheck,
@@ -57,17 +56,13 @@ export function PrivacySafetyPage() {
     <div className="bg-background">
       {/* Distinct Calm Mist Header */}
       <section className="border-b border-border bg-mist/60">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 py-10 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-navy">
-            <Lock className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-            <span>Your Safety Comes First</span>
-          </span>
+        <div className="mx-auto max-w-6xl space-y-2 px-4 py-10 sm:px-6 lg:px-8">
           <h1 className="font-heading text-3xl font-bold tracking-tight text-navy sm:text-4xl">
             How We Protect Your Privacy
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
-            Asking for help should always feel safe and respectful. Here is exactly what neighbors
-            can see—and what stays strictly private.
+            Asking for help should always feel safe and respectful. Here is what neighbors can see
+            and what stays private.
           </p>
         </div>
       </section>

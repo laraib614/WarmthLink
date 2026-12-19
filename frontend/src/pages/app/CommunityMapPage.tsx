@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, MapPin, PlusCircle } from "lucide-react";
 import { PrivacyAreaMap } from "@/components/map/PrivacyAreaMap";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { UrgencyBadge } from "@/components/shared/UrgencyBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -78,21 +79,8 @@ export function CommunityMapPage() {
               <Card key={req.id} className="flex flex-col justify-between">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge
-                      variant={
-                        req.status === "delivered"
-                          ? "success"
-                          : req.status === "pending"
-                            ? "warning"
-                            : "secondary"
-                      }
-                      className="capitalize"
-                    >
-                      {req.status}
-                    </Badge>
-                    <Badge variant={req.urgencyAdvisory === "high" ? "danger" : "outline"}>
-                      Suggested Priority: {req.urgencyAdvisory}
-                    </Badge>
+                    <StatusBadge status={req.status} />
+                    <UrgencyBadge urgency={req.urgencyAdvisory} />
                   </div>
                   <CardTitle className="pt-1 text-base text-navy">{req.title}</CardTitle>
                   <CardDescription className="flex items-center gap-1">

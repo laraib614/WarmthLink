@@ -1,10 +1,6 @@
 import {
   ArrowRight,
-  CheckCircle2,
-  HeartHandshake,
   Lock,
-  MapPin,
-  ShieldCheck,
   Sparkles,
   Truck,
   Users,
@@ -72,19 +68,13 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
         <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-peach/70 via-cream to-cream">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
             <div className="space-y-6 lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber/50 bg-card px-3.5 py-1 text-xs font-semibold text-navy shadow-xs">
-                <HeartHandshake className="h-3.5 w-3.5 text-coral" aria-hidden="true" />
-                <span>Privacy-First Community Aid Coordination</span>
-              </span>
-
               <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight text-navy sm:text-5xl">
                 Deliver warmth to neighbors — safely, clearly, and together.
               </h1>
 
               <p className="max-w-xl text-base leading-relaxed text-slate sm:text-lg">
-                WarmthLink connects people facing urgent winter, food, heating, shelter, or basic
-                medical needs with donors, volunteers, and local coordinators — without exposing
-                private home addresses.
+                WarmthLink connects people needing winter essentials, food, heating, or basic
+                medical supplies with local donors and volunteers.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -114,21 +104,6 @@ export function LandingPage({ requestAidPath }: LandingPageProps) {
                     <Link to="/how-it-works">How It Works</Link>
                   </Button>
                 )}
-              </div>
-
-              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
-                  Reviewed by real coordinators
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-coral" aria-hidden="true" />
-                  Home addresses kept private
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-warning" aria-hidden="true" />
-                  Verified volunteer drop-offs
-                </span>
               </div>
             </div>
 
