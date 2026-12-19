@@ -8,12 +8,10 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  Flame,
   HandHeart,
   HeartHandshake,
-  Lock,
-  ShieldCheck,
   Truck,
-  Users,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -61,7 +59,7 @@ const QUICK_ACCESS_ROLES: {
   {
     role: "requester",
     title: "Ask for Help",
-    description: "Submit a request for warm clothing, groceries, or heating help.",
+    description: "Submit a request for winter clothing, groceries, or heating help.",
     icon: HandHeart,
     accentClass: "bg-peach text-coral",
   },
@@ -170,53 +168,21 @@ export function LoginPage() {
     });
   }
 
+  const containerWidth = isCognitoConfigured ? "max-w-md" : "max-w-2xl";
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
-      <div className="grid overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:grid-cols-12">
-        {/* Left Welcome & Trust Panel */}
-        <aside className="flex flex-col justify-between bg-navy p-8 text-white lg:col-span-5">
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber">
-                Community Aid Network
-              </p>
-              <h1 className="font-heading text-2xl font-bold leading-snug sm:text-3xl">
-                Welcome to WarmthLink
-              </h1>
-              <p className="text-sm leading-relaxed text-white/80">
-                Sign in to ask for support, donate needed items, or help coordinate safe
-                neighborhood deliveries.
-              </p>
-            </div>
+    <div className={`mx-auto ${containerWidth} px-4 py-12 sm:px-6`}>
+      <div className="mb-6 flex flex-col items-center text-center">
+        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
+          <Flame className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
+          Welcome to WarmthLink
+        </h1>
+      </div>
 
-            <ul className="space-y-4 text-sm text-white/90">
-              <li className="flex items-start gap-3">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
-                <span>
-                  <strong>Home addresses stay private.</strong> Public pages only ever show your
-                  general neighborhood.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <Users className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
-                <span>
-                  <strong>People review every request.</strong> Local coordinators check needs and
-                  assign verified volunteers.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
-                <span>
-                  <strong>Clear, separate workspaces.</strong> Each role sees only the tools and
-                  details they need.
-                </span>
-              </li>
-            </ul>
-          </div>
-        </aside>
-
-        {/* Right Sign-In / Role Access Area */}
-        <div className="p-6 sm:p-8 lg:col-span-7">
+      <Card className="border-border bg-card shadow-sm">
+        <CardContent className="p-6 sm:p-8">
           {errorMessage && (
             <Alert variant="destructive" className="mb-5">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
@@ -235,23 +201,6 @@ export function LoginPage() {
 
           {isCognitoConfigured ? (
             <div className="space-y-6">
-              <div className="space-y-1">
-                <h2 className="font-heading text-xl font-bold text-navy">
-                  {tab === "signin"
-                    ? "Sign in to your account"
-                    : tab === "signup"
-                      ? "Create a free account"
-                      : "Verify your email"}
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {tab === "signin"
-                    ? "Enter your email and password to open your workspace."
-                    : tab === "signup"
-                      ? "Join WarmthLink in less than a minute."
-                      : "Enter the code we emailed to activate your account."}
-                </p>
-              </div>
-
               <div className="grid grid-cols-2 gap-2 rounded-lg bg-secondary p-1" role="tablist">
                 <Button
                   type="button"
@@ -368,7 +317,7 @@ export function LoginPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="signup-password">Create a Password</Label>
+                    <Label htmlFor="signup-password">Password</Label>
                     <Input
                       id="signup-password"
                       type="password"
@@ -376,7 +325,7 @@ export function LoginPage() {
                       {...signUpForm.register("password")}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Use at least 8 characters with one capital letter and one number.
+                      At least 8 characters, including a capital letter and a number.
                     </p>
                     {signUpForm.formState.errors.password && (
                       <p className="text-xs text-danger" role="alert">
@@ -434,12 +383,12 @@ export function LoginPage() {
             </div>
           ) : envConfig.isDev ? (
             <div className="space-y-5">
-              <div className="space-y-1">
-                <h2 className="font-heading text-xl font-bold text-navy">
-                  Choose how you&apos;d like to continue
+              <div className="text-center">
+                <h2 className="font-heading text-lg font-bold text-navy">
+                  Select your workspace
                 </h2>
-                <p className="text-sm text-muted-foreground">
-                  Select a workspace below to explore how WarmthLink works for each community role.
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Choose a role to continue.
                 </p>
               </div>
 
@@ -484,13 +433,12 @@ export function LoginPage() {
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
               <AlertTitle>Sign-In Temporarily Unavailable</AlertTitle>
               <AlertDescription>
-                Account sign-in is being configured. Please check back shortly or contact our
-                community coordinator.
+                Account sign-in is being configured. Please check back shortly.
               </AlertDescription>
             </Alert>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
