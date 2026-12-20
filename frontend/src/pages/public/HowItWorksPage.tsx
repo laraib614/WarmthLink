@@ -27,10 +27,10 @@ const ROLE_GUIDES: RoleGuide[] = [
     role: "requester",
     label: "People Asking for Help",
     icon: ClipboardList,
-    summary: "Neighbors and families asking for winter clothing, groceries, heating, or basic supplies.",
+    summary: "Neighbours and families asking for winter clothing, groceries, heating, or basic supplies.",
     steps: [
       "Share what you need in plain words—you can optionally use our quick-fill helper to organize your list faster.",
-      "Pick your general neighborhood on the map so donors can find nearby needs without seeing your home address.",
+      "Pick your general neighbourhood on the map so donors can find nearby needs without seeing your home address.",
       "Enter your exact delivery address privately so only your assigned volunteer knows where to deliver.",
       "Follow your request step by step from Pending to Verified, Assigned, and Delivered.",
     ],
@@ -40,25 +40,25 @@ const ROLE_GUIDES: RoleGuide[] = [
     role: "donor",
     label: "Community Donors",
     icon: HeartHandshake,
-    summary: "Neighbors and local supporters offering warm blankets, coats, food, or essential items.",
+    summary: "Neighbours and local supporters offering warm blankets, coats, food, or essential items.",
     steps: [
-      "Browse open requests by category, status, or neighborhood—or explore the general area map.",
+      "Browse open requests by category, status, or neighbourhood—or explore the general area map.",
       "Review the requested items while keeping recipient home addresses completely private.",
       "Offer matching items with a convenient drop-off or pickup time window.",
       "Coordinate handoff smoothly with local volunteers to deliver warmth safely.",
     ],
-    accessNote: "Donors see public needs and general neighborhood areas only.",
+    accessNote: "Donors see public needs and general neighbourhood areas only.",
   },
   {
     role: "volunteer",
     label: "Volunteer Drivers",
     icon: Truck,
-    summary: "Trusted local helpers delivering verified items right to a neighbor's door.",
+    summary: "Trusted local helpers delivering verified items right to a neighbour's door.",
     steps: [
       "Receive a delivery assignment once a coordinator verifies the request and supplies are ready.",
       "Open your personal delivery queue and click to reveal the exact address for that assigned trip.",
       "Drop off the items respectfully following any private notes provided by the household.",
-      "Mark the delivery complete so coordinators and neighbors know the items arrived safely.",
+      "Mark the delivery complete so coordinators and neighbours know the items arrived safely.",
     ],
     accessNote: "Volunteers can view exact delivery addresses strictly for trips assigned to them.",
   },
@@ -73,7 +73,7 @@ const ROLE_GUIDES: RoleGuide[] = [
       "Assign vetted volunteer drivers and track deliveries from start to finish.",
       "View real community totals to understand which supplies are most needed right now.",
     ],
-    accessNote: "Coordinators oversee verification, volunteer assignment, and neighborhood outreach.",
+    accessNote: "Coordinators oversee verification, volunteer assignment, and neighbourhood outreach.",
   },
 ];
 
@@ -82,7 +82,7 @@ const LIFECYCLE = [
     status: "pending" as const,
     title: "1. Request Shared",
     description:
-      "A neighbor shares the items they need and their general neighborhood, with exact delivery details kept private.",
+      "A neighbour shares the items they need and their general neighbourhood, with exact delivery details kept private.",
   },
   {
     status: "verified" as const,
@@ -118,7 +118,7 @@ export function HowItWorksPage() {
             How WarmthLink Works
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
-            WarmthLink makes it simple, respectful, and safe for neighbors to ask for help, donate
+            WarmthLink makes it simple, respectful, and safe for neighbours to ask for help, donate
             supplies, and deliver essentials together.
           </p>
         </div>
@@ -225,7 +225,7 @@ export function HowItWorksPage() {
               </h2>
               <p className="text-sm leading-relaxed text-slate">
                 Every request on WarmthLink is reviewed by local coordinators before delivery so
-                neighbors receive the right help safely.
+                neighbours receive the right help safely.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-5 shrink-0">

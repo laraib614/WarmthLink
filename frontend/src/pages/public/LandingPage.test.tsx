@@ -17,9 +17,9 @@ describe("LandingPage (production public home)", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Share warmth with a neighbor this winter/i })
+      screen.getByRole("heading", { name: /Share warmth with a neighbour this winter/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /Neighbors packing folded winter blankets/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Neighbours packing folded winter blankets/i })).toBeInTheDocument();
 
     // Displays real open neighbor requests right on the home page
     expect(

@@ -134,7 +134,7 @@ export function AdminTriagePage() {
               to="/requests/new"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-coral"
             >
-              <span>Add Request for a Neighbor</span>
+              <span>Add Request for a Neighbour</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -364,7 +364,7 @@ export function AdminTriagePage() {
         {/* Community Breakdown Chart */}
         <CategorySummaryChart
           title="Needs by Category"
-          description="Overview of what neighbors are requesting most across the community."
+          description="Overview of what neighbours are requesting most across the community."
         />
       </div>
     </div>

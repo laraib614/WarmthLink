@@ -13,7 +13,7 @@ export function useGeocode() {
     mutationFn: async ({ query }) => {
       const cleaned = query.trim();
       if (cleaned.length < 3) {
-        throw new Error("Enter at least 3 characters to search a neighborhood or area.");
+        throw new Error("Enter at least 3 characters to search a neighbourhood or area.");
       }
 
       // Client-side courtesy throttle aligned with OpenStreetMap Nominatim 1 req/sec policy
@@ -27,7 +27,7 @@ export function useGeocode() {
         return {
           approxLat: 40.75,
           approxLng: -73.98,
-          displayName: `${cleaned} (Approximate Neighborhood)`,
+          displayName: `${cleaned} (Approximate Neighbourhood)`,
         };
       }
 

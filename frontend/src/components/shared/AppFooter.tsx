@@ -20,7 +20,7 @@ export function AppFooter() {
               <span>WarmthLink</span>
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-white/80">
-              Community aid coordination connecting neighbors with donors, volunteers, and local
+              Community aid coordination connecting neighbours with donors, volunteers, and local
               coordinators.
             </p>
           </div>

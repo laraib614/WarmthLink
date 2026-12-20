@@ -108,7 +108,7 @@ export function PrivacyAreaMap({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Shaded areas indicate general neighborhoods to protect recipient privacy.
+        Shaded areas indicate general neighbourhoods to protect recipient privacy.
       </p>
     </div>
   );

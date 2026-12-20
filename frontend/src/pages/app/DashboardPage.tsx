@@ -43,7 +43,7 @@ const ROLE_META: Record<
       },
       {
         title: "Browse Community Needs",
-        description: "See active requests and updates across nearby neighborhoods.",
+        description: "See active requests and updates across nearby neighbourhoods.",
         to: "/browse",
         cta: "Browse Needs",
         icon: HeartHandshake,
@@ -59,18 +59,18 @@ const ROLE_META: Record<
   },
   donor: {
     label: "Community Donor",
-    subtitle: "Discover verified neighborhood needs and offer matching items directly.",
+    subtitle: "Discover verified neighbourhood needs and offer matching items directly.",
     actions: [
       {
         title: "Browse Needs & Pledge",
-        description: "Filter open requests by category or neighborhood and offer items you can share.",
+        description: "Filter open requests by category or neighbourhood and offer items you can share.",
         to: "/browse",
         cta: "Find a Need",
         icon: HeartHandshake,
       },
       {
-        title: "Neighborhood Map",
-        description: "View general areas where neighbors need support right now.",
+        title: "Neighbourhood Map",
+        description: "View general areas where neighbours need support right now.",
         to: "/map",
         cta: "Open Area Map",
         icon: MapIcon,
@@ -96,7 +96,7 @@ const ROLE_META: Record<
         icon: Truck,
       },
       {
-        title: "Neighborhood Map",
+        title: "Neighbourhood Map",
         description: "Preview general delivery areas across the community.",
         to: "/map",
         cta: "Open Area Map",
@@ -123,7 +123,7 @@ const ROLE_META: Record<
         icon: ClipboardCheck,
       },
       {
-        title: "Submit Request for a Neighbor",
+        title: "Submit Request for a Neighbour",
         description: "Enter an aid request on behalf of someone calling or visiting your center.",
         to: "/requests/new",
         cta: "New Request",
@@ -165,7 +165,7 @@ export function DashboardPage() {
                 {meta.label}
               </p>
               <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-                Welcome back, {user?.name ?? "Neighbor"}
+                Welcome back, {user?.name ?? "Neighbour"}
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-white/80">{meta.subtitle}</p>
             </div>

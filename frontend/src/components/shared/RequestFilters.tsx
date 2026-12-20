@@ -114,7 +114,7 @@ export function RequestFilters({
               type="search"
               value={filters.search ?? ""}
               onChange={(e) => onChange({ ...filters, search: e.target.value })}
-              placeholder="Search titles, items, or neighborhood..."
+              placeholder="Search titles, items, or neighbourhood..."
               className="pl-9 pr-9"
             />
             {filters.search && filters.search.length > 0 && (

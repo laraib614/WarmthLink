@@ -88,7 +88,7 @@ export function RequestDetailPage() {
       requestId: request.id,
       status: "delivered",
     });
-    setActionMessage("Delivery recorded as completed. Thank you for helping a neighbor!");
+    setActionMessage("Delivery recorded as completed. Thank you for helping a neighbour!");
   }
 
   return (
@@ -112,7 +112,7 @@ export function RequestDetailPage() {
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Your Request Has Been Received</AlertTitle>
           <AlertDescription>
-            A local coordinator will review your request shortly. Only your general neighborhood is
+            A local coordinator will review your request shortly. Only your general neighbourhood is
             visible to the public.
           </AlertDescription>
         </Alert>
@@ -131,7 +131,7 @@ export function RequestDetailPage() {
           <CardDescription className="flex flex-wrap items-center gap-2 pt-1">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              {request.neighborhood} (general neighborhood)
+              {request.neighborhood} (general neighbourhood)
             </span>
           </CardDescription>
         </CardHeader>

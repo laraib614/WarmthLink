@@ -50,8 +50,8 @@ export const aidRequestSchema = z.object({
   neighborhood: z
     .string()
     .trim()
-    .min(2, "Please provide a general neighborhood or district.")
-    .max(100, "Neighborhood name must be 100 characters or fewer."),
+    .min(2, "Please provide a general neighbourhood or district.")
+    .max(100, "Neighbourhood name must be 100 characters or fewer."),
   urgencyNote: z
     .string()
     .trim()
@@ -184,7 +184,7 @@ export function AidRequestForm({
       <CardHeader className="space-y-1 border-b border-border/70 bg-cream/50">
         <CardTitle className="text-xl font-bold text-navy">Request Details</CardTitle>
         <CardDescription>
-          Tell your community which items would help and select your general neighborhood.
+          Tell your community which items would help and select your general neighbourhood.
         </CardDescription>
       </CardHeader>
 
@@ -262,7 +262,7 @@ export function AidRequestForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="aid-neighborhood">
-                Neighborhood / District <span className="text-danger">*</span>
+                Neighbourhood / District <span className="text-danger">*</span>
               </Label>
               <Input
                 id="aid-neighborhood"

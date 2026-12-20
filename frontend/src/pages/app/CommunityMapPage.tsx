@@ -24,10 +24,10 @@ export function CommunityMapPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
-            Neighborhood Aid Map
+            Neighbourhood Aid Map
           </h1>
           <p className="text-sm text-muted-foreground">
-            Explore general neighborhoods where neighbors need support. Tap any shaded area to see
+            Explore general neighbourhoods where neighbours need support. Tap any shaded area to see
             how you can help.
           </p>
         </div>

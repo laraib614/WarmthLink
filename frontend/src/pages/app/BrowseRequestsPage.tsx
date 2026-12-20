@@ -130,7 +130,7 @@ export function BrowseRequestsPage() {
             description={
               hasActiveFilters
                 ? "Try clearing your search term or adjusting the filters above."
-                : "When neighbors submit requests, they will appear here for community support."
+                : "When neighbours submit requests, they will appear here for community support."
             }
             actionLabel={hasActiveFilters ? "Reset filters" : undefined}
             onAction={hasActiveFilters ? handleResetFilters : undefined}

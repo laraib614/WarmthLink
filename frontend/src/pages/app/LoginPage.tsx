@@ -65,7 +65,7 @@ const QUICK_ACCESS_ROLES: {
   {
     role: "donor",
     title: "Donate Supplies",
-    description: "Explore local neighborhood needs and pledge matching items.",
+    description: "Explore local neighbourhood needs and pledge matching items.",
     icon: HeartHandshake,
     accentClass: "bg-amber/20 text-warning",
   },

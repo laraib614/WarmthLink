@@ -17,9 +17,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const COMMITMENTS = [
   {
     icon: MapPin,
-    title: "General Neighborhoods Only",
+    title: "General Neighbourhoods Only",
     description:
-      "Community listings and neighborhood maps show only a general area—never a house number, apartment, or street name.",
+      "Community listings and neighbourhood maps show only a general area—never a house number, apartment, or street name.",
   },
   {
     icon: KeyRound,
@@ -63,7 +63,7 @@ export function PrivacySafetyPage() {
             How We Protect Your Privacy
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-slate sm:text-lg">
-            Asking for help should always feel safe and respectful. Here is what neighbors can see
+            Asking for help should always feel safe and respectful. Here is what neighbours can see
             and what stays private.
           </p>
         </div>
@@ -86,7 +86,7 @@ export function PrivacySafetyPage() {
               <CardHeader className="border-b border-border/70 bg-mist/50">
                 <CardTitle className="flex items-center gap-2 text-lg text-navy">
                   <MapPin className="h-5 w-5 text-coral" aria-hidden="true" />
-                  <span>What Donors &amp; Neighbors See</span>
+                  <span>What Donors &amp; Neighbours See</span>
                 </CardTitle>
                 <CardDescription>
                   Just enough information to offer matching supplies safely.
@@ -104,7 +104,7 @@ export function PrivacySafetyPage() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                    <span>General neighborhood name and shaded area on the map</span>
+                    <span>General neighbourhood name and shaded area on the map</span>
                   </li>
                   <li className="flex items-start gap-2.5 text-danger">
                     <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function PrivacySafetyPage() {
         {/* Safety Notice */}
         <section className="rounded-xl border border-warning/30 bg-warning/10 p-5 text-sm leading-relaxed text-navy">
           <strong className="font-heading font-semibold">Emergency notice: </strong>
-          WarmthLink connects neighbors with essential supplies and is not an emergency response
+          WarmthLink connects neighbours with essential supplies and is not an emergency response
           line. If someone is in immediate danger or facing a medical emergency, please contact
           local emergency services right away.
         </section>

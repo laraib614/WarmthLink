@@ -58,9 +58,9 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card p-4">
       <div className="space-y-1">
-        <Label htmlFor="area-search-input">Choose Your General Neighborhood</Label>
+        <Label htmlFor="area-search-input">Choose Your General Neighbourhood</Label>
         <p className="text-xs text-muted-foreground">
-          Search your neighborhood (not your street address) or tap the map to mark a general area.
+          Search your neighbourhood (not your street address) or tap the map to mark a general area.
         </p>
       </div>
 
@@ -127,8 +127,8 @@ export function LocationPinPicker({ value, onChange }: LocationPinPickerProps) {
       <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         {value
-          ? "Neighborhood area selected."
-          : "Tap the map or search your neighborhood above."}
+          ? "Neighbourhood area selected."
+          : "Tap the map or search your neighbourhood above."}
       </p>
     </div>
   );

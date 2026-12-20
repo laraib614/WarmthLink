@@ -37,7 +37,7 @@ const WAYS_TO_HELP = [
     iconBg: "bg-amber/20 text-warning",
     title: "Donate Specific Items",
     description:
-      "See the exact items families in nearby neighborhoods are asking for right now and pledge what you can contribute.",
+      "See the exact items families in nearby neighbourhoods are asking for right now and pledge what you can contribute.",
     cta: "Browse Open Needs",
     to: "/browse",
   },
@@ -46,7 +46,7 @@ const WAYS_TO_HELP = [
     iconBg: "bg-mist text-navy",
     title: "Deliver With Care",
     description:
-      "Local coordinators match donated items with verified volunteer drivers who bring essentials safely to a neighbor's door.",
+      "Local coordinators match donated items with verified volunteer drivers who bring essentials safely to a neighbour's door.",
     cta: "See How It Works",
     to: "/how-it-works",
   },
@@ -55,9 +55,9 @@ const WAYS_TO_HELP = [
 const SIMPLE_STORY = [
   {
     number: "01",
-    title: "A neighbor shares what they need",
+    title: "A neighbour shares what they need",
     description:
-      "Families or outreach hubs list the winter coats, food, or heating items they need and select their general neighborhood.",
+      "Families or outreach hubs list the winter coats, food, or heating items they need and select their general neighbourhood.",
   },
   {
     number: "02",
@@ -96,18 +96,18 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
           <div className="space-y-6 lg:col-span-6">
             <h1 className="font-heading text-4xl font-bold leading-[1.12] tracking-tight text-navy sm:text-5xl">
-              Share warmth with a neighbor this winter.
+              Share warmth with a neighbour this winter.
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-slate sm:text-lg">
               WarmthLink connects families needing warm coats, blankets, groceries, or heating help
-              with caring neighbors and verified local volunteers.
+              with caring neighbours and verified local volunteers.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-2">
               <Button asChild size="lg">
                 <Link to="/browse">
-                  <span>Help a Neighbor</span>
+                  <span>Help a Neighbour</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
@@ -125,7 +125,7 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md">
               <img
                 src="/hero-warmth.jpg"
-                alt="Neighbors packing folded winter blankets, coats, and fresh groceries into a woven basket on a sunny porch"
+                alt="Neighbours packing folded winter blankets, coats, and fresh groceries into a woven basket on a sunny porch"
                 className="aspect-[16/10] w-full object-cover"
               />
             </div>
@@ -138,10 +138,10 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1.5">
             <h2 className="font-heading text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-              Neighbors who need help right now
+              Neighbours who need help right now
             </h2>
             <p className="text-sm text-slate sm:text-base">
-              Pick a request in your neighborhood and offer an item you can share.
+              Pick a request in your neighbourhood and offer an item you can share.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -271,13 +271,13 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
               A warm coat or grocery bag can change someone&apos;s week.
             </h2>
             <p className="text-sm leading-relaxed text-slate sm:text-base">
-              Join neighbors helping neighbors with dignity, privacy, and local care.
+              Join neighbours helping neighbours with dignity, privacy, and local care.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5 shrink-0">
             <Button asChild size="lg">
               <Link to="/browse">
-                <span>Help a Neighbor</span>
+                <span>Help a Neighbour</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
