@@ -54,7 +54,7 @@ export function NewRequestPage() {
     setPrefillValues({
       title: aiDraft.title,
       category: aiDraft.category,
-      description: freeformText.trim(),
+      description: aiDraft.summary?.trim() || freeformText.trim(),
       items: aiDraft.items,
     });
   }

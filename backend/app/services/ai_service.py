@@ -96,11 +96,15 @@ class AIService:
             return self.deterministic_parse(text, language_hint)
 
         system_prompt = (
-            "You extract structured winter aid request fields as strict JSON. "
-            "Return ONLY a JSON object with keys: title (string), "
+            "You help community members turn rough or multilingual notes (including Hindi, Hinglish, Urdu, Arabic, French, or Spanish) "
+            "into a clear, warm, respectful winter-aid request in plain English without inventing facts. "
+            "Return ONLY a JSON object with keys: "
+            "title (concise clear English title, max 80 chars), "
             "category (one of: winter_clothing, food, shelter, medical, heating, other), "
-            "items (array of short strings), urgencyAdvisory (one of: low, medium, high), "
-            "summary (1-sentence string), detectedLanguage (ISO 639-1 code like en, fr, ar, ur, es)."
+            "items (array of short English item strings), "
+            "urgencyAdvisory (one of: low, medium, high), "
+            "summary (a clear, respectful 2-3 sentence English description written for neighbours and donors explaining what is needed and who it helps, without adding fake details), "
+            "detectedLanguage (ISO 639-1 code like en, hi, ur, ar, fr, es)."
         )
         candidate_models = [self.settings.groq_model]
         if "openai/gpt-oss-20b" not in candidate_models:
@@ -118,8 +122,8 @@ class AIService:
                         },
                         json={
                             "model": model,
-                            "temperature": 0.1,
-                            "max_tokens": 350,
+                            "temperature": 0.2,
+                            "max_tokens": 450,
                             "response_format": {"type": "json_object"},
                             "messages": [
                                 {"role": "system", "content": system_prompt},
