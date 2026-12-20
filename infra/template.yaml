@@ -270,7 +270,7 @@ Resources:
           S3_PRESIGN_EXPIRES_SECONDS: '60'
           CORS_ORIGINS: !Sub http://localhost:5173,${FrontendOrigin}
           GROQ_SSM_PARAM_NAME: !Ref GroqSsmParamName
-          GROQ_MODEL: llama-3.1-8b-instant
+          GROQ_MODEL: qwen/qwen3.8-27b
           GROQ_TIMEOUT_SECONDS: '12'
           AI_DAILY_RATE_LIMIT: '20'
           COGNITO_USER_POOL_ID: !Ref CognitoUserPool

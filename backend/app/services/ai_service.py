@@ -102,36 +102,51 @@ class AIService:
             "items (array of short strings), urgencyAdvisory (one of: low, medium, high), "
             "summary (1-sentence string), detectedLanguage (ISO 639-1 code like en, fr, ar, ur, es)."
         )
+        candidate_models = [self.settings.groq_model]
+        if "openai/gpt-oss-20b" not in candidate_models:
+            candidate_models.append("openai/gpt-oss-20b")
+
+        last_err = ""
         try:
             async with httpx.AsyncClient(timeout=self.settings.groq_timeout_seconds) as client:
-                resp = await client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json={
-                        "model": self.settings.groq_model,
-                        "temperature": 0.1,
-                        "response_format": {"type": "json_object"},
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": text},
-                        ],
-                    },
-                )
-                resp.raise_for_status()
-                content = resp.json()["choices"][0]["message"]["content"]
-                parsed = json.loads(content)
-                return AiParseResponse(
-                    title=str(parsed.get("title", "Winter Aid Request"))[:160],
-                    category=parsed.get("category", "other"),
-                    items=[str(i) for i in parsed.get("items", ["winter essentials"])[:10]] or ["winter essentials"],
-                    urgencyAdvisory=parsed.get("urgencyAdvisory", "medium"),
-                    summary=str(parsed.get("summary", text[:160])),
-                    detectedLanguage=str(parsed.get("detectedLanguage", language_hint or "en")),
-                    advisory=True,
-                )
+                for model in candidate_models:
+                    resp = await client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {api_key}",
+                            "User-Agent": "WarmthLink/1.0",
+                        },
+                        json={
+                            "model": model,
+                            "temperature": 0.1,
+                            "max_tokens": 350,
+                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": system_prompt},
+                                {"role": "user", "content": text},
+                            ],
+                        },
+                    )
+                    if resp.status_code in (404, 429):
+                        last_err = f"{model} HTTP {resp.status_code}: {resp.text[:160]}"
+                        continue
+                    resp.raise_for_status()
+                    content = resp.json()["choices"][0]["message"]["content"]
+                    parsed = json.loads(content)
+                    return AiParseResponse(
+                        title=str(parsed.get("title", "Winter Aid Request"))[:160],
+                        category=parsed.get("category", "other"),
+                        items=[str(i) for i in parsed.get("items", ["winter essentials"])[:10]] or ["winter essentials"],
+                        urgencyAdvisory=parsed.get("urgencyAdvisory", "medium"),
+                        summary=str(parsed.get("summary", text[:160])),
+                        detectedLanguage=str(parsed.get("detectedLanguage", language_hint or "en")),
+                        advisory=True,
+                    )
         except Exception as exc:
-            logger.warning("Groq parse failed; using deterministic fallback", extra={"extra_data": {"error": str(exc)}})
-            return self.deterministic_parse(text, language_hint)
+            last_err = str(exc)
+
+        logger.warning("Groq parse failed; using deterministic fallback", extra={"extra_data": {"error": last_err}})
+        return self.deterministic_parse(text, language_hint)
 
     async def translate_text(self, text: str, target_language: str) -> AiTranslateResponse:
         api_key = self._get_groq_api_key()
@@ -142,34 +157,49 @@ class AIService:
                 advisory=True,
             )
 
+        candidate_models = [self.settings.groq_model]
+        if "openai/gpt-oss-20b" not in candidate_models:
+            candidate_models.append("openai/gpt-oss-20b")
+
+        last_err = ""
         try:
             async with httpx.AsyncClient(timeout=self.settings.groq_timeout_seconds) as client:
-                resp = await client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json={
-                        "model": self.settings.groq_model,
-                        "temperature": 0.1,
-                        "messages": [
-                            {
-                                "role": "system",
-                                "content": f"Translate the user's text into {target_language}. Return ONLY the translated text.",
-                            },
-                            {"role": "user", "content": text},
-                        ],
-                    },
-                )
-                resp.raise_for_status()
-                translated = resp.json()["choices"][0]["message"]["content"].strip()
-                return AiTranslateResponse(
-                    translatedText=translated or text,
-                    targetLanguage=target_language,
-                    advisory=True,
-                )
+                for model in candidate_models:
+                    resp = await client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {api_key}",
+                            "User-Agent": "WarmthLink/1.0",
+                        },
+                        json={
+                            "model": model,
+                            "temperature": 0.1,
+                            "max_tokens": 250,
+                            "messages": [
+                                {
+                                    "role": "system",
+                                    "content": f"Translate the user's text into {target_language}. Return ONLY the translated text.",
+                                },
+                                {"role": "user", "content": text},
+                            ],
+                        },
+                    )
+                    if resp.status_code in (404, 429):
+                        last_err = f"{model} HTTP {resp.status_code}: {resp.text[:160]}"
+                        continue
+                    resp.raise_for_status()
+                    translated = resp.json()["choices"][0]["message"]["content"].strip()
+                    return AiTranslateResponse(
+                        translatedText=translated or text,
+                        targetLanguage=target_language,
+                        advisory=True,
+                    )
         except Exception as exc:
-            logger.warning("Groq translate failed; returning fallback", extra={"extra_data": {"error": str(exc)}})
-            return AiTranslateResponse(
-                translatedText=f"[{target_language}] {text}",
-                targetLanguage=target_language,
-                advisory=True,
-            )
+            last_err = str(exc)
+
+        logger.warning("Groq translate failed; returning fallback", extra={"extra_data": {"error": last_err}})
+        return AiTranslateResponse(
+            translatedText=f"[{target_language}] {text}",
+            targetLanguage=target_language,
+            advisory=True,
+        )

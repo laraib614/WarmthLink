@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     groq_api_key: str | None = None
     groq_ssm_param_name: str = "/warmthlink/prod/groq-api-key"
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "qwen/qwen3.8-27b"
     groq_timeout_seconds: float = 12.0
     ai_daily_rate_limit: int = 20
 
