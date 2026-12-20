@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthProvider } from "@/context/AuthContext";
@@ -11,7 +11,7 @@ describe("DashboardPage & workspace navigation", () => {
     window.sessionStorage.clear();
   });
 
-  it("shows tailored volunteer delivery shortcuts and workspace sub-bar", async () => {
+  it("replaces public header buttons with volunteer workspace links and restores public header on sign out", async () => {
     window.sessionStorage.setItem("warmthlink_dev_demo_role", "volunteer");
     const client = new QueryClient();
 
@@ -20,7 +20,10 @@ describe("DashboardPage & workspace navigation", () => {
         <AuthProvider>
           <MemoryRouter initialEntries={["/dashboard"]}>
             <AppShell>
-              <DashboardPage />
+              <Routes>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/" element={<div>Public Home Page</div>} />
+              </Routes>
             </AppShell>
           </MemoryRouter>
         </AuthProvider>
@@ -28,8 +31,21 @@ describe("DashboardPage & workspace navigation", () => {
     );
 
     expect(await screen.findByText(/Open My Deliveries/i)).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: /Workspace navigation/i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Coordinator Desk/i })).not.toBeInTheDocument();
+
+    const workspaceNav = screen.getByRole("navigation", { name: /Workspace navigation/i });
+    expect(within(workspaceNav).getByRole("link", { name: /^Dashboard$/i })).toBeInTheDocument();
+    expect(within(workspaceNav).getByRole("link", { name: /^My Deliveries$/i })).toBeInTheDocument();
+    expect(within(workspaceNav).queryByRole("link", { name: /^Home$/i })).not.toBeInTheDocument();
+    expect(within(workspaceNav).queryByRole("link", { name: /^How It Works$/i })).not.toBeInTheDocument();
+    expect(within(workspaceNav).queryByRole("link", { name: /Coordinator Desk/i })).not.toBeInTheDocument();
+
+    // Signing out returns to Home and restores public header navigation
+    fireEvent.click(screen.getByRole("button", { name: /Sign Out/i }));
+    expect(await screen.findByText("Public Home Page")).toBeInTheDocument();
+    const publicNav = screen.getByRole("navigation", { name: /Main navigation/i });
+    expect(within(publicNav).getByRole("link", { name: /^Home$/i })).toBeInTheDocument();
+    expect(within(publicNav).getByRole("link", { name: /^Community Needs$/i })).toBeInTheDocument();
+    expect(within(publicNav).getByRole("link", { name: /^How It Works$/i })).toBeInTheDocument();
   });
 
   it("shows coordinator desk shortcut for admin users", async () => {
@@ -49,6 +65,7 @@ describe("DashboardPage & workspace navigation", () => {
     );
 
     expect(await screen.findByText(/Open Coordinator Desk/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Coordinator Desk$/i })).toBeInTheDocument();
+    const workspaceNav = screen.getByRole("navigation", { name: /Workspace navigation/i });
+    expect(within(workspaceNav).getByRole("link", { name: /^Coordinator Desk$/i })).toBeInTheDocument();
   });
 });
