@@ -1,22 +1,36 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  CheckCircle2,
   ClipboardCheck,
+  Clock,
   HandHeart,
   HeartHandshake,
   HelpCircle,
   Lock,
+  LogOut,
   MapPin,
   Map as MapIcon,
+  ShieldCheck,
   Truck,
 } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
+import { useMyRoleRequest, useSubmitRoleRequest } from "@/hooks/useRoleRequests";
 import { useStats } from "@/hooks/useStats";
-import type { UserRole } from "@/types/warmthlink";
+import type { RequestedRole, UserRole } from "@/types/warmthlink";
+
+const REQUESTED_ROLE_LABELS: Record<RequestedRole, string> = {
+  donor: "Donor",
+  volunteer: "Volunteer Driver",
+  admin: "Coordinator",
+};
 
 interface QuickAction {
   title: string;
@@ -31,7 +45,7 @@ const ROLE_META: Record<
   { label: string; subtitle: string; actions: QuickAction[] }
 > = {
   requester: {
-    label: "Community Member",
+    label: "Requester",
     subtitle: "Ask for essential supplies safely while keeping your home address private.",
     actions: [
       {
@@ -112,8 +126,8 @@ const ROLE_META: Record<
     ],
   },
   admin: {
-    label: "Community Coordinator",
-    subtitle: "Review incoming requests, verify community needs, and assign trusted volunteers.",
+    label: "Lead Coordinator",
+    subtitle: "Review incoming requests, approve account roles, verify needs, and assign trusted volunteers.",
     actions: [
       {
         title: "Open Coordinator Desk",
@@ -141,14 +155,50 @@ const ROLE_META: Record<
 };
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isAuthenticated, hasRole, signOut } = useAuth();
+  const navigate = useNavigate();
   const statsQuery = useStats();
   const requestsQuery = useRequests();
+  const isAdmin = hasRole(["admin"]);
+  const myRoleReqQuery = useMyRoleRequest(isAuthenticated && !isAdmin);
+  const submitRoleReq = useSubmitRoleRequest();
+
+  const [applyRole, setApplyRole] = useState<RequestedRole>(() =>
+    user?.roles.includes("volunteer") ? "admin" : "volunteer"
+  );
+  const [applyReason, setApplyReason] = useState("");
+  const [applyMessage, setApplyMessage] = useState<string | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
 
   const role: UserRole = user?.primaryRole ?? "requester";
   const meta = ROLE_META[role];
   const stats = statsQuery.data;
   const recentRequests = (requestsQuery.data?.items ?? []).slice(0, 4);
+  const myRoleReq = myRoleReqQuery.data;
+
+  async function handleRoleApply() {
+    setApplyMessage(null);
+    setApplyError(null);
+    try {
+      await submitRoleReq.mutateAsync({
+        requestedRole: applyRole,
+        reason: applyReason.trim() || undefined,
+      });
+      setApplyReason("");
+      setApplyMessage(
+        `Your application for ${REQUESTED_ROLE_LABELS[applyRole]} access was sent to the Lead Coordinator.`
+      );
+    } catch (err) {
+      setApplyError(
+        err instanceof Error ? err.message : "Could not submit your role application right now."
+      );
+    }
+  }
+
+  function handleRefreshRoleSession() {
+    signOut();
+    navigate("/login", { replace: true });
+  }
 
   function countStatus(status: string): number {
     return stats?.byStatus.find((entry) => entry.status === status)?.count ?? 0;
@@ -180,6 +230,100 @@ export function DashboardPage() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+        {/* Role Access Status / Application Panel (for non-admin accounts) */}
+        {isAuthenticated && !isAdmin && (
+          <section aria-label="Account role status">
+            {myRoleReq?.status === "pending" ? (
+              <Alert variant="warning">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                <AlertTitle>Role Application Pending Approval</AlertTitle>
+                <AlertDescription>
+                  Your request for{" "}
+                  <strong>{REQUESTED_ROLE_LABELS[myRoleReq.requestedRole]}</strong> access is
+                  waiting for review by the Lead Coordinator. Once approved, you&apos;ll unlock
+                  that workspace automatically.
+                </AlertDescription>
+              </Alert>
+            ) : myRoleReq?.status === "approved" && !user?.roles.includes(myRoleReq.requestedRole) ? (
+              <Alert variant="success">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <AlertTitle>Your Role Was Approved!</AlertTitle>
+                    <AlertDescription>
+                      The Lead Coordinator approved your{" "}
+                      <strong>{REQUESTED_ROLE_LABELS[myRoleReq.requestedRole]}</strong> role. Sign
+                      out and sign back in once to activate your new workspace.
+                    </AlertDescription>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleRefreshRoleSession}
+                    className="shrink-0"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Sign Out &amp; Activate</span>
+                  </Button>
+                </div>
+              </Alert>
+            ) : (
+              <div className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 font-heading text-sm font-bold text-navy">
+                      <ShieldCheck className="h-4 w-4 text-coral" aria-hidden="true" />
+                      <span>Need Donor, Volunteer, or Coordinator Access?</span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-slate">
+                      {myRoleReq?.status === "rejected"
+                        ? `Your previous ${REQUESTED_ROLE_LABELS[myRoleReq.requestedRole]} request was declined. You may submit a new request below for Lead Coordinator review.`
+                        : "Submit a request below and the Lead Coordinator will review and activate your role."}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <select
+                      aria-label="Choose role to apply for"
+                      value={applyRole}
+                      onChange={(e) => setApplyRole(e.target.value as RequestedRole)}
+                      className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
+                      {!user?.roles.includes("donor") && <option value="donor">Donor</option>}
+                      {!user?.roles.includes("volunteer") && (
+                        <option value="volunteer">Volunteer Driver</option>
+                      )}
+                      <option value="admin">Coordinator</option>
+                    </select>
+                    <Input
+                      type="text"
+                      placeholder="Short note (optional)"
+                      value={applyReason}
+                      onChange={(e) => setApplyReason(e.target.value)}
+                      className="h-9 w-full text-xs sm:w-56"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={submitRoleReq.isPending}
+                      onClick={() => void handleRoleApply()}
+                      className="shrink-0"
+                    >
+                      {submitRoleReq.isPending ? "Sending..." : "Request Role"}
+                    </Button>
+                  </div>
+                </div>
+                {applyMessage && (
+                  <p className="mt-3 text-xs font-medium text-success">{applyMessage}</p>
+                )}
+                {applyError && (
+                  <p className="mt-3 text-xs font-medium text-danger">{applyError}</p>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Borderless Community Activity Strip */}
         <section aria-label="Community activity summary">
           {statsQuery.isLoading ? (

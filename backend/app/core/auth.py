@@ -12,6 +12,7 @@ class CurrentUser(BaseModel):
     sub: str
     groups: list[str]
     email: str | None = None
+    name: str | None = None
 
 
 def _parse_groups(raw_groups: object) -> list[str]:
@@ -55,6 +56,7 @@ def get_current_user_optional(
             sub=str(claims["sub"]),
             groups=groups,
             email=claims.get("email"),
+            name=claims.get("name"),
         )
 
     if settings.is_local:
@@ -62,7 +64,12 @@ def get_current_user_optional(
         if dev_sub:
             dev_groups_raw = request.headers.get("X-Dev-User-Groups", "requester")
             groups = _parse_groups(dev_groups_raw) or ["requester"]
-            return CurrentUser(sub=dev_sub.strip(), groups=groups)
+            return CurrentUser(
+                sub=dev_sub.strip(),
+                groups=groups,
+                email=request.headers.get("X-Dev-User-Email"),
+                name=request.headers.get("X-Dev-User-Name"),
+            )
 
     return None
 

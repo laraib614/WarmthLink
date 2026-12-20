@@ -19,10 +19,10 @@ import { useAuth } from "@/context/AuthContext";
 import type { UserRole } from "@/types/warmthlink";
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  requester: "Community Member",
+  requester: "Requester",
   donor: "Donor",
   volunteer: "Volunteer Driver",
-  admin: "Coordinator",
+  admin: "Lead Coordinator",
 };
 
 interface PublicNavItem {

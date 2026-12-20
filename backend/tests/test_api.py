@@ -431,3 +431,88 @@ def test_authorized_detail_endpoint_and_in_memory_repo():
         assert repo.check_and_increment_rate_limit("u-test", 1) is False
     finally:
         app.dependency_overrides.clear()
+
+
+def test_role_request_and_admin_approval_flow():
+    from app.db.memory import InMemoryRepository
+    from app.dependencies import get_cognito_service, get_dynamo_repo
+    from app.main import app
+    from app.services.cognito_service import CognitoRoleService
+
+    class FakeCognitoClient:
+        def __init__(self):
+            self.assigned: list[tuple[str, str, str]] = []
+
+        def admin_add_user_to_group(self, UserPoolId: str, Username: str, GroupName: str):
+            self.assigned.append((UserPoolId, Username, GroupName))
+
+    repo = InMemoryRepository(seed=False)
+    fake_cognito_client = FakeCognitoClient()
+    cognito_svc = CognitoRoleService(
+        settings=Settings(env="local", cognito_user_pool_id="ap-southeast-2_TEST"),
+        client=fake_cognito_client,
+    )
+    app.dependency_overrides[get_dynamo_repo] = lambda: repo
+    app.dependency_overrides[get_cognito_service] = lambda: cognito_svc
+    try:
+        c = TestClient(app)
+
+        # Requester submits a Volunteer application
+        r_submit = c.post(
+            "/api/role-requests",
+            headers={
+                "X-Dev-User-Id": "user-sub-123",
+                "X-Dev-User-Groups": "requester",
+                "X-Dev-User-Email": "helper@example.com",
+                "X-Dev-User-Name": "Aarav Sharma",
+            },
+            json={"requestedRole": "volunteer", "reason": "Have a car for winter deliveries"},
+        )
+        assert r_submit.status_code == 201
+        assert r_submit.json()["status"] == "pending"
+        assert r_submit.json()["requestedRole"] == "volunteer"
+
+        # Non-admin CANNOT list or approve role requests
+        r_forbid_list = c.get(
+            "/api/role-requests",
+            headers={"X-Dev-User-Id": "user-sub-123", "X-Dev-User-Groups": "requester"},
+        )
+        assert r_forbid_list.status_code == 403
+
+        r_forbid_approve = c.patch(
+            "/api/role-requests/user-sub-123",
+            headers={"X-Dev-User-Id": "user-sub-123", "X-Dev-User-Groups": "requester"},
+            json={"decision": "approved"},
+        )
+        assert r_forbid_approve.status_code == 403
+
+        # User can check their own application status
+        r_me = c.get(
+            "/api/role-requests/me",
+            headers={"X-Dev-User-Id": "user-sub-123", "X-Dev-User-Groups": "requester"},
+        )
+        assert r_me.status_code == 200
+        assert r_me.json()["item"]["status"] == "pending"
+
+        # Lead Admin lists & approves -> triggers live Cognito AdminAddUserToGroup
+        r_list = c.get(
+            "/api/role-requests",
+            headers={"X-Dev-User-Id": "admin-sub-1", "X-Dev-User-Groups": "admin"},
+        )
+        assert r_list.status_code == 200
+        assert len(r_list.json()["items"]) == 1
+
+        r_approve = c.patch(
+            "/api/role-requests/user-sub-123",
+            headers={
+                "X-Dev-User-Id": "admin-sub-1",
+                "X-Dev-User-Groups": "admin",
+                "X-Dev-User-Email": "masterlaraib123+admin@gmail.com",
+            },
+            json={"decision": "approved"},
+        )
+        assert r_approve.status_code == 200
+        assert r_approve.json()["status"] == "approved"
+        assert fake_cognito_client.assigned == [("ap-southeast-2_TEST", "user-sub-123", "volunteer")]
+    finally:
+        app.dependency_overrides.clear()

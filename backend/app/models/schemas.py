@@ -147,3 +147,36 @@ class GeocodeResponse(BaseModel):
     approxLat: float
     approxLng: float
     displayName: str
+
+
+RequestedRole = Literal["donor", "volunteer", "admin"]
+RoleRequestStatus = Literal["pending", "approved", "rejected"]
+
+
+class CreateRoleRequestPayload(BaseModel):
+    requestedRole: RequestedRole
+    reason: str | None = Field(default=None, max_length=400)
+
+
+class ReviewRoleRequestPayload(BaseModel):
+    decision: Literal["approved", "rejected"]
+
+
+class RoleRequestItem(BaseModel):
+    userSub: str
+    email: str
+    name: str
+    requestedRole: RequestedRole
+    reason: str | None = None
+    status: RoleRequestStatus
+    createdAt: str
+    reviewedAt: str | None = None
+    reviewedBy: str | None = None
+
+
+class MyRoleRequestResponse(BaseModel):
+    item: RoleRequestItem | None = None
+
+
+class RoleRequestListResponse(BaseModel):
+    items: list[RoleRequestItem]

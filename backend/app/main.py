@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
 from app.core.config import get_settings
-from app.routers import ai, geocode, health, requests, uploads
+from app.routers import ai, geocode, health, requests, roles, uploads
 
 settings = get_settings()
 
@@ -26,6 +26,7 @@ app.include_router(requests.router)
 app.include_router(uploads.router)
 app.include_router(ai.router)
 app.include_router(geocode.router)
+app.include_router(roles.router)
 
 # AWS Lambda entrypoint (lifespan="off" avoids unnecessary startup/shutdown overhead)
 handler = Mangum(app, lifespan="off")

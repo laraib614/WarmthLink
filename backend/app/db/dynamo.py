@@ -195,3 +195,80 @@ class DynamoRepository:
             if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
                 return False
             raise
+
+    # ------------------------------------------------------------------
+    # Role approval requests (stored in RateLimitsTable without TTL -> $0 extra tables)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _role_req_pk(user_sub: str) -> str:
+        return f"ROLE_REQ#{user_sub}"
+
+    def upsert_role_request(self, record: dict[str, Any]) -> dict[str, Any]:
+        item = {
+            **record,
+            "pk": self._role_req_pk(record["userSub"]),
+            "recordType": "role_request",
+        }
+        self.rate_limits_table.put_item(Item=_to_dynamo(item))
+        return record
+
+    def get_role_request(self, user_sub: str) -> dict[str, Any] | None:
+        resp = self.rate_limits_table.get_item(Key={"pk": self._role_req_pk(user_sub)})
+        raw = resp.get("Item")
+        if not raw or raw.get("recordType") != "role_request":
+            return None
+        cleaned = _from_dynamo(raw)
+        cleaned.pop("pk", None)
+        cleaned.pop("recordType", None)
+        return cleaned
+
+    def list_role_requests(self) -> list[dict[str, Any]]:
+        resp = self.rate_limits_table.scan(
+            FilterExpression="recordType = :rt",
+            ExpressionAttributeValues={":rt": "role_request"},
+        )
+        items: list[dict[str, Any]] = []
+        for raw in resp.get("Items", []):
+            cleaned = _from_dynamo(raw)
+            cleaned.pop("pk", None)
+            cleaned.pop("recordType", None)
+            items.append(cleaned)
+        # Pending first, then newest first
+        status_order = {"pending": 0, "approved": 1, "rejected": 2}
+        items.sort(
+            key=lambda x: (status_order.get(x.get("status", "pending"), 9), x.get("createdAt", "")),
+        )
+        # Keep newest pending on top while keeping pending ahead of reviewed
+        pending = sorted([i for i in items if i.get("status") == "pending"], key=lambda x: x.get("createdAt", ""), reverse=True)
+        reviewed = sorted([i for i in items if i.get("status") != "pending"], key=lambda x: x.get("reviewedAt") or x.get("createdAt", ""), reverse=True)
+        return pending + reviewed
+
+    def review_role_request(
+        self,
+        user_sub: str,
+        decision: str,
+        reviewed_by: str,
+    ) -> dict[str, Any] | None:
+        now = datetime.now(timezone.utc).isoformat()
+        try:
+            resp = self.rate_limits_table.update_item(
+                Key={"pk": self._role_req_pk(user_sub)},
+                UpdateExpression="SET #st = :st, reviewedAt = :ra, reviewedBy = :rb",
+                ConditionExpression="attribute_exists(pk) AND recordType = :rt",
+                ExpressionAttributeNames={"#st": "status"},
+                ExpressionAttributeValues={
+                    ":st": decision,
+                    ":ra": now,
+                    ":rb": reviewed_by,
+                    ":rt": "role_request",
+                },
+                ReturnValues="ALL_NEW",
+            )
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return None
+            raise
+        cleaned = _from_dynamo(resp["Attributes"])
+        cleaned.pop("pk", None)
+        cleaned.pop("recordType", None)
+        return cleaned

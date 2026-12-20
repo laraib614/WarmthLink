@@ -105,6 +105,7 @@ class InMemoryRepository:
         self._requests: dict[str, dict[str, Any]] = _seed_requests() if seed else {}
         self._pledges: dict[str, dict[str, Any]] = {}
         self._rate_limits: dict[str, int] = {}
+        self._role_requests: dict[str, dict[str, Any]] = {}
 
     def list_requests(
         self,
@@ -188,3 +189,39 @@ class InMemoryRepository:
             return False
         self._rate_limits[pk] = current + 1
         return True
+
+    def upsert_role_request(self, record: dict[str, Any]) -> dict[str, Any]:
+        stored = deepcopy(record)
+        self._role_requests[stored["userSub"]] = stored
+        return deepcopy(stored)
+
+    def get_role_request(self, user_sub: str) -> dict[str, Any] | None:
+        item = self._role_requests.get(user_sub)
+        return deepcopy(item) if item else None
+
+    def list_role_requests(self) -> list[dict[str, Any]]:
+        pending = sorted(
+            [i for i in self._role_requests.values() if i.get("status") == "pending"],
+            key=lambda x: x.get("createdAt", ""),
+            reverse=True,
+        )
+        reviewed = sorted(
+            [i for i in self._role_requests.values() if i.get("status") != "pending"],
+            key=lambda x: x.get("reviewedAt") or x.get("createdAt", ""),
+            reverse=True,
+        )
+        return [deepcopy(i) for i in (pending + reviewed)]
+
+    def review_role_request(
+        self,
+        user_sub: str,
+        decision: str,
+        reviewed_by: str,
+    ) -> dict[str, Any] | None:
+        item = self._role_requests.get(user_sub)
+        if not item:
+            return None
+        item["status"] = decision
+        item["reviewedAt"] = datetime.now(timezone.utc).isoformat()
+        item["reviewedBy"] = reviewed_by
+        return deepcopy(item)

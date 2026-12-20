@@ -4,6 +4,7 @@ from app.core.config import get_settings
 from app.db.dynamo import DynamoRepository
 from app.db.memory import InMemoryRepository
 from app.services.ai_service import AIService
+from app.services.cognito_service import CognitoRoleService
 from app.services.geocode_service import GeocodeService
 from app.services.s3_service import S3Service
 
@@ -29,3 +30,8 @@ def get_ai_service() -> AIService:
 @lru_cache
 def get_geocode_service() -> GeocodeService:
     return GeocodeService()
+
+
+@lru_cache
+def get_cognito_service() -> CognitoRoleService:
+    return CognitoRoleService()

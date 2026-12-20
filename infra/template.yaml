@@ -297,6 +297,12 @@ Resources:
               Condition:
                 StringEquals:
                   kms:ViaService: !Sub ssm.${AWS::Region}.amazonaws.com
+            - Effect: Allow
+              Action:
+                - cognito-idp:AdminAddUserToGroup
+                - cognito-idp:AdminRemoveUserFromGroup
+                - cognito-idp:AdminListGroupsForUser
+              Resource: !GetAtt CognitoUserPool.Arn
       Events:
         HealthCheck:
           Type: HttpApi
@@ -384,6 +390,38 @@ Resources:
             ApiId: !Ref WarmthLinkHttpApi
             Path: /api/geocode
             Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        SubmitRoleRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/role-requests
+            Method: POST
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        GetMyRoleRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/role-requests/me
+            Method: GET
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        ListRoleRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/role-requests
+            Method: GET
+            Auth:
+              Authorizer: CognitoJwtAuthorizer
+        ReviewRoleRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmthLinkHttpApi
+            Path: /api/role-requests/{user_sub}
+            Method: PATCH
             Auth:
               Authorizer: CognitoJwtAuthorizer
 

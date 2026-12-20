@@ -115,3 +115,28 @@ export interface PresignUploadResponse {
   fileKey: string;
   expiresIn: number;
 }
+
+export type RequestedRole = "donor" | "volunteer" | "admin";
+export type RoleRequestStatus = "pending" | "approved" | "rejected";
+
+export interface RoleRequestItem {
+  userSub: string;
+  email: string;
+  name: string;
+  requestedRole: RequestedRole;
+  reason?: string | null;
+  status: RoleRequestStatus;
+  createdAt: string;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
+}
+
+export interface CreateRoleRequestPayload {
+  requestedRole: RequestedRole;
+  reason?: string;
+}
+
+export interface ReviewRoleRequestPayload {
+  userSub: string;
+  decision: "approved" | "rejected";
+}

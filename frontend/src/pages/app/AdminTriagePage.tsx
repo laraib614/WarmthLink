@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   ShieldCheck,
+  UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 import { CategorySummaryChart } from "@/components/shared/CategorySummaryChart";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -21,10 +24,17 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
+import { useReviewRoleRequest, useRoleRequestsList } from "@/hooks/useRoleRequests";
 import { useStats } from "@/hooks/useStats";
 import { useUpdateRequestStatus } from "@/hooks/useUpdateRequestStatus";
 import { cn } from "@/lib/utils";
-import type { PublicAidRequest, RequestStatus } from "@/types/warmthlink";
+import type { PublicAidRequest, RequestStatus, RequestedRole } from "@/types/warmthlink";
+
+const ROLE_DISPLAY_NAMES: Record<RequestedRole, string> = {
+  donor: "Donor",
+  volunteer: "Volunteer Driver",
+  admin: "Coordinator",
+};
 
 type QueueTab = "all" | RequestStatus;
 
@@ -46,7 +56,9 @@ export function AdminTriagePage() {
   const { isCognitoConfigured } = useAuth();
   const requestsQuery = useRequests();
   const statsQuery = useStats();
+  const roleRequestsQuery = useRoleRequestsList(true);
   const updateStatusMutation = useUpdateRequestStatus();
+  const reviewRoleMutation = useReviewRoleRequest();
 
   const [activeTab, setActiveTab] = useState<QueueTab>("all");
   const [selectedVolunteers, setSelectedVolunteers] = useState<Record<string, string>>({});
@@ -56,6 +68,21 @@ export function AdminTriagePage() {
 
   const items = requestsQuery.data?.items ?? [];
   const stats = statsQuery.data;
+  const roleRequests = roleRequestsQuery.data ?? [];
+  const pendingRoleRequests = roleRequests.filter((r) => r.status === "pending");
+
+  const approvedLiveVolunteers = roleRequests
+    .filter((r) => r.status === "approved" && r.requestedRole === "volunteer")
+    .map((r) => ({ id: r.userSub, label: `${r.name} (${r.email})` }));
+
+  const volunteerOptions = isCognitoConfigured
+    ? [
+        { id: "f9fe04a8-a081-70a8-2e61-ee51fcbf4548", label: "Amina Patel (Verified Volunteer)" },
+        ...approvedLiveVolunteers.filter(
+          (v) => v.id !== "f9fe04a8-a081-70a8-2e61-ee51fcbf4548"
+        ),
+      ]
+    : VERIFIED_VOLUNTEERS;
 
   const filteredItems =
     activeTab === "all" ? items : items.filter((item) => item.status === activeTab);
@@ -83,11 +110,33 @@ export function AdminTriagePage() {
     }
   }
 
+  async function handleRoleDecision(
+    userSub: string,
+    applicantName: string,
+    role: RequestedRole,
+    decision: "approved" | "rejected"
+  ) {
+    setFeedback(null);
+    setActionError(null);
+    try {
+      await reviewRoleMutation.mutateAsync({ userSub, decision });
+      setFeedback(
+        decision === "approved"
+          ? `Approved ${applicantName} for ${ROLE_DISPLAY_NAMES[role]} access. Their role will activate the next time they sign in.`
+          : `Declined ${applicantName}'s ${ROLE_DISPLAY_NAMES[role]} application.`
+      );
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Could not process this role application."
+      );
+    }
+  }
+
   async function handleAssignVolunteer(request: PublicAidRequest) {
     setFeedback(null);
     setActionError(null);
 
-    const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
+    const defaultPick = volunteerOptions[0]?.id ?? "__custom__";
     const picked = selectedVolunteers[request.id] ?? defaultPick;
     const volunteerId =
       picked === "__custom__" ? (customVolunteerIds[request.id] ?? "").trim() : picked;
@@ -98,7 +147,7 @@ export function AdminTriagePage() {
     }
 
     const friendlyName =
-      VERIFIED_VOLUNTEERS.find((v) => v.id === volunteerId)?.label ?? volunteerId;
+      volunteerOptions.find((v) => v.id === volunteerId)?.label ?? volunteerId;
 
     try {
       await updateStatusMutation.mutateAsync({
@@ -207,6 +256,103 @@ export function AdminTriagePage() {
           />
         )}
 
+        {/* Account Role Approval Queue (Lead Coordinator Control) */}
+        <section aria-labelledby="role-approvals-heading" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <UserCheck className="h-5 w-5 text-coral" aria-hidden="true" />
+              <h2 id="role-approvals-heading" className="font-heading text-lg font-bold text-navy">
+                Account Role Approvals
+              </h2>
+              {pendingRoleRequests.length > 0 && (
+                <span className="rounded-full bg-amber/20 px-2.5 py-0.5 text-xs font-semibold text-warning">
+                  {pendingRoleRequests.length} pending
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate">
+              Approve or decline Donor, Volunteer Driver, and Coordinator role requests.
+            </p>
+          </div>
+
+          {roleRequestsQuery.isLoading ? (
+            <Skeleton className="h-20 w-full rounded-xl" />
+          ) : roleRequests.length === 0 ? (
+            <div className="rounded-xl border border-border/80 bg-card px-5 py-6 text-sm text-slate shadow-xs">
+              No account role applications yet. When new members request Donor, Volunteer, or
+              Coordinator access, they will appear here for your approval.
+            </div>
+          ) : (
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
+              {roleRequests.map((app) => (
+                <div
+                  key={app.userSub}
+                  className="flex flex-col justify-between gap-4 px-5 py-4 sm:flex-row sm:items-center"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-heading text-sm font-bold text-navy">{app.name}</span>
+                      <span className="text-xs text-slate">{app.email}</span>
+                      <span className="text-xs font-semibold text-coral">
+                        · Requests {ROLE_DISPLAY_NAMES[app.requestedRole]}
+                      </span>
+                    </div>
+                    {app.reason && <p className="text-xs text-slate">Note: {app.reason}</p>}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    {app.status === "pending" ? (
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={reviewRoleMutation.isPending}
+                          onClick={() =>
+                            void handleRoleDecision(
+                              app.userSub,
+                              app.name,
+                              app.requestedRole,
+                              "approved"
+                            )
+                          }
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Approve</span>
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={reviewRoleMutation.isPending}
+                          onClick={() =>
+                            void handleRoleDecision(
+                              app.userSub,
+                              app.name,
+                              app.requestedRole,
+                              "rejected"
+                            )
+                          }
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Decline</span>
+                        </Button>
+                      </>
+                    ) : (
+                      <span
+                        className={`text-xs font-semibold ${
+                          app.status === "approved" ? "text-success" : "text-danger"
+                        }`}
+                      >
+                        {app.status === "approved" ? "Approved" : "Declined"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Underline Tabs + Clean Flat Divided Queue (Zero Box-Inside-Box) */}
         <section className="space-y-4">
           <div
@@ -250,7 +396,7 @@ export function AdminTriagePage() {
           ) : (
             <div className="divide-y divide-border overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
               {filteredItems.map((request) => {
-                const defaultPick = isCognitoConfigured ? "__custom__" : VERIFIED_VOLUNTEERS[0].id;
+                const defaultPick = volunteerOptions[0]?.id ?? "__custom__";
                 const selectedVal = selectedVolunteers[request.id] ?? defaultPick;
                 return (
                   <div
@@ -305,7 +451,7 @@ export function AdminTriagePage() {
                               }
                               className="flex h-8 rounded-md border border-input bg-card px-2.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                             >
-                              {VERIFIED_VOLUNTEERS.map((vol) => (
+                              {volunteerOptions.map((vol) => (
                                 <option key={vol.id} value={vol.id}>
                                   {vol.label}
                                 </option>

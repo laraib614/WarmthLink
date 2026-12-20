@@ -18,6 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
+import {
+  consumePendingRoleApplication,
+  savePendingRoleApplication,
+  submitRoleRequestApi,
+} from "@/hooks/useRoleRequests";
 import { isValidInternalRedirect } from "@/lib/auth";
 import { envConfig } from "@/lib/env";
 import type { UserRole } from "@/types/warmthlink";
@@ -35,6 +40,8 @@ const signUpSchema = z.object({
     .min(8, "Password must be at least 8 characters.")
     .regex(/[A-Z]/, "Include at least one uppercase letter.")
     .regex(/[0-9]/, "Include at least one number."),
+  accountRole: z.enum(["requester", "donor", "volunteer", "admin"]),
+  roleReason: z.string().trim().max(300).optional(),
 });
 
 const confirmSchema = z.object({
@@ -104,8 +111,16 @@ export function LoginPage() {
 
   const signUpForm = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { fullName: "", email: "", password: "" },
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      accountRole: "requester",
+      roleReason: "",
+    },
   });
+
+  const selectedSignupRole = signUpForm.watch("accountRole");
 
   const confirmForm = useForm<ConfirmValues>({
     resolver: zodResolver(confirmSchema),
@@ -117,6 +132,14 @@ export function LoginPage() {
     setStatusMessage(null);
     try {
       await signIn(values.email, values.password);
+      const pendingRole = consumePendingRoleApplication(values.email);
+      if (pendingRole) {
+        try {
+          await submitRoleRequestApi(pendingRole);
+        } catch {
+          // Ignore if user already holds the role or network hiccup; user can also apply on Dashboard
+        }
+      }
       navigate(redirectTarget, { replace: true });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Sign-in failed. Please try again.");
@@ -128,14 +151,27 @@ export function LoginPage() {
     setStatusMessage(null);
     try {
       const result = await signUp(values.email, values.password, values.fullName);
+      const needsApproval = values.accountRole !== "requester";
+      if (needsApproval) {
+        savePendingRoleApplication(
+          values.email,
+          values.accountRole as "donor" | "volunteer" | "admin",
+          values.roleReason
+        );
+      }
+
+      const roleNote = needsApproval
+        ? " Once you verify your email and sign in, your role request will be sent to the Lead Coordinator for approval."
+        : "";
+
       if (result.userConfirmed) {
-        setStatusMessage("Your account is ready. You can sign in below.");
+        setStatusMessage(`Your account is ready. You can sign in below.${roleNote}`);
         setTab("signin");
       } else {
         setPendingEmail(values.email);
         confirmForm.setValue("email", values.email);
         setStatusMessage(
-          "We sent a 6-digit verification code to your email. Enter it below to finish setup."
+          `We sent a 6-digit verification code to your email. Enter it below to finish setup.${roleNote}`
         );
         setTab("confirm");
       }
@@ -167,7 +203,7 @@ export function LoginPage() {
     });
   }
 
-  const containerWidth = isCognitoConfigured ? "max-w-md" : "max-w-2xl";
+  const containerWidth = isCognitoConfigured ? "max-w-lg" : "max-w-2xl";
 
   return (
     <div className={`mx-auto ${containerWidth} px-4 py-12 sm:px-6`}>
@@ -340,6 +376,83 @@ export function LoginPage() {
                       </p>
                     )}
                   </div>
+
+                  <div className="space-y-2">
+                    <Label>Choose Account Type</Label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {[
+                        {
+                          value: "requester" as const,
+                          label: "Requester",
+                          note: "Ask for winter aid (instant)",
+                          icon: HandHeart,
+                        },
+                        {
+                          value: "donor" as const,
+                          label: "Donor",
+                          note: "Pledge items (admin approval)",
+                          icon: HeartHandshake,
+                        },
+                        {
+                          value: "volunteer" as const,
+                          label: "Volunteer Driver",
+                          note: "Deliver aid (admin approval)",
+                          icon: Truck,
+                        },
+                        {
+                          value: "admin" as const,
+                          label: "Coordinator",
+                          note: "Verify & assign (admin approval)",
+                          icon: ClipboardCheck,
+                        },
+                      ].map((option) => {
+                        const Icon = option.icon;
+                        const active = selectedSignupRole === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => signUpForm.setValue("accountRole", option.value)}
+                            className={`flex flex-col gap-1 rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                              active
+                                ? "border-coral bg-peach/55 ring-1 ring-coral/40"
+                                : "border-border bg-background/60 hover:border-coral/40 hover:bg-card"
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 font-heading text-xs font-bold text-navy">
+                              <Icon
+                                className={`h-3.5 w-3.5 ${active ? "text-coral" : "text-slate"}`}
+                                aria-hidden="true"
+                              />
+                              <span>{option.label}</span>
+                            </div>
+                            <span className="text-[11px] leading-snug text-slate">
+                              {option.note}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {selectedSignupRole !== "requester" && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="signup-reason">
+                        Short Note for Lead Coordinator{" "}
+                        <span className="font-normal text-slate">(optional)</span>
+                      </Label>
+                      <Input
+                        id="signup-reason"
+                        type="text"
+                        placeholder="e.g., Local volunteer available for weekend winter drop-offs"
+                        {...signUpForm.register("roleReason")}
+                      />
+                      <p className="text-xs text-slate">
+                        Your account starts with basic access until the Lead Coordinator approves
+                        your requested role.
+                      </p>
+                    </div>
+                  )}
 
                   <Button
                     type="submit"
