@@ -37,4 +37,5 @@
 - [x] Account role selection at sign-up + Lead Coordinator approval panel (`/admin`) assigning real Cognito groups (`cognito-idp:AdminAddUserToGroup`) + Dashboard application status banner (`09bd0f7`).
 - [x] Multilingual/Hinglish AI Quick-Fill upgraded to populate a polished 2–3 sentence English description (`qwen/qwen3.8-27b` + `openai/gpt-oss-20b` fallback) (`2e8663d`).
 - [x] Live AWS production deployment in `ap-southeast-2` (Amplify, API Gateway HTTP API, Lambda `arm64`, Cognito, DynamoDB 18/25 RCU/WCU, Private S3, SSM Standard `SecureString`, CloudWatch Logs, `$0.01` AWS Budget) and end-to-end verification completed.
-- [x] Verified: Backend `pytest` (`10/10` passed), Frontend `vitest` (`31/31` passed across 10 suites), `tsc -b && vite build` green, and `SUBMISSION.md` prepared for hackathon judges.
+- [x] Zero-trust unassigned-account lock, URL/IDOR/CSP/header hardening, DynamoDB public projection, disabled prod Swagger, and `React.lazy` route splitting (43% smaller initial bundle).
+- [x] Verified: Backend `pytest` (`11/11` passed), Frontend `vitest` (`31/31` passed across 10 suites), `tsc -b && vite build` green (zero chunk warnings), and `SUBMISSION.md` prepared for hackathon judges.

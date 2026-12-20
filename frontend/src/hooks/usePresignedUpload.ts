@@ -67,6 +67,20 @@ export function usePresignedUpload() {
         requireAuth: true,
       });
 
+      // Security: verify presigned target is strictly HTTPS Amazon S3 before uploading bytes
+      let parsedUploadUrl: URL;
+      try {
+        parsedUploadUrl = new URL(presigned.uploadUrl);
+      } catch {
+        throw new Error("Received an invalid upload destination.");
+      }
+      if (
+        parsedUploadUrl.protocol !== "https:" ||
+        !parsedUploadUrl.hostname.endsWith(".amazonaws.com")
+      ) {
+        throw new Error("Blocked upload to an unverified destination host.");
+      }
+
       // Security: PUT directly to S3 presigned URL without attaching Cognito Authorization header
       const uploadResponse = await fetch(presigned.uploadUrl, {
         method: "PUT",

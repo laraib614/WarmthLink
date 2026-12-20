@@ -65,7 +65,11 @@ class CreateAidRequestPayload(BaseModel):
 
 class UpdateRequestStatusPayload(BaseModel):
     status: RequestStatus
-    assignedVolunteerId: str | None = Field(default=None, max_length=128)
+    assignedVolunteerId: str | None = Field(
+        default=None,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]{1,128}$",
+    )
 
 
 class CreatePledgePayload(BaseModel):
@@ -149,7 +153,7 @@ class GeocodeResponse(BaseModel):
     displayName: str
 
 
-RequestedRole = Literal["donor", "volunteer", "admin"]
+RequestedRole = Literal["requester", "donor", "volunteer", "admin"]
 RoleRequestStatus = Literal["pending", "approved", "rejected"]
 
 

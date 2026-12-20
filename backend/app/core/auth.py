@@ -48,10 +48,9 @@ def get_current_user_optional(
     )
 
     if isinstance(claims, dict) and claims.get("sub"):
+        # Zero-trust RBAC: newly registered users without an assigned Cognito group have
+        # empty groups [] (browse-only + role application) until approved by Lead Admin.
         groups = _parse_groups(claims.get("cognito:groups"))
-        if not groups:
-            # Self-signup users without an explicit group default to requester (never volunteer/admin)
-            groups = ["requester"]
         return CurrentUser(
             sub=str(claims["sub"]),
             groups=groups,
@@ -62,8 +61,8 @@ def get_current_user_optional(
     if settings.is_local:
         dev_sub = request.headers.get("X-Dev-User-Id")
         if dev_sub:
-            dev_groups_raw = request.headers.get("X-Dev-User-Groups", "requester")
-            groups = _parse_groups(dev_groups_raw) or ["requester"]
+            dev_groups_raw = request.headers.get("X-Dev-User-Groups")
+            groups = _parse_groups(dev_groups_raw) if dev_groups_raw is not None else []
             return CurrentUser(
                 sub=dev_sub.strip(),
                 groups=groups,

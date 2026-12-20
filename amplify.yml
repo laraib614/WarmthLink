@@ -29,3 +29,5 @@ applications:
               value: strict-origin-when-cross-origin
             - key: Permissions-Policy
               value: camera=(), microphone=(), geolocation=()
+            - key: Content-Security-Policy
+              value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self' https://*.execute-api.ap-southeast-2.amazonaws.com https://cognito-idp.ap-southeast-2.amazonaws.com https://*.s3.ap-southeast-2.amazonaws.com https://*.s3.amazonaws.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"

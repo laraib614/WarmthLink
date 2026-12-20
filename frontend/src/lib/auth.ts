@@ -11,7 +11,7 @@ export interface AuthUser {
   email: string;
   name: string;
   roles: UserRole[];
-  primaryRole: UserRole;
+  primaryRole: UserRole | null;
   authMode: "cognito" | "dev-demo";
 }
 
@@ -79,22 +79,49 @@ export function extractRolesFromClaims(claims: Record<string, unknown> | null): 
     .map((entry) => (typeof entry === "string" ? entry.trim().toLowerCase() : ""))
     .filter((entry): entry is UserRole => VALID_ROLES.has(entry as UserRole));
 
-  if (filtered.length === 0) {
-    return ["requester"];
-  }
+  // Zero-trust RBAC: unassigned accounts have [] until Lead Coordinator approves a role
   return Array.from(new Set(filtered));
 }
 
-export function pickPrimaryRole(roles: UserRole[]): UserRole {
+export function pickPrimaryRole(roles: UserRole[]): UserRole | null {
   for (const role of ROLE_PRIORITY) {
     if (roles.includes(role)) return role;
   }
-  return "requester";
+  return null;
 }
 
+const ALLOWED_REDIRECT_PREFIXES = [
+  "/",
+  "/dashboard",
+  "/browse",
+  "/map",
+  "/how-it-works",
+  "/privacy",
+  "/requests",
+  "/volunteer",
+  "/admin",
+] as const;
+
 export function isValidInternalRedirect(path: string | null | undefined): path is string {
-  if (!path) return false;
-  return path.startsWith("/") && !path.startsWith("//") && !path.includes("://");
+  if (!path || path.length > 256) return false;
+  if (!path.startsWith("/") || path.startsWith("//")) return false;
+  // Block backslashes (browser URL normalization bypass), control chars, and scheme injections
+  if (path.includes("\\") || path.includes("://") || /[\x00-\x1f\x7f]/.test(path)) {
+    return false;
+  }
+  const lower = path.toLowerCase();
+  if (lower.includes("javascript:") || lower.includes("data:") || lower.includes("vbscript:")) {
+    return false;
+  }
+  const pathname = path.split(/[?#]/)[0];
+  if (pathname === "/") return true;
+  return ALLOWED_REDIRECT_PREFIXES.some(
+    (prefix) => prefix !== "/" && (pathname === prefix || pathname.startsWith(`${prefix}/`))
+  );
+}
+
+export function isSafeRequestId(id: string | undefined): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id);
 }
 
 function tokensToAuthUser(tokens: AuthTokens): AuthUser {

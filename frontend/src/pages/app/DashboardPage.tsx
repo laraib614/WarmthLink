@@ -27,9 +27,39 @@ import { useStats } from "@/hooks/useStats";
 import type { RequestedRole, UserRole } from "@/types/warmthlink";
 
 const REQUESTED_ROLE_LABELS: Record<RequestedRole, string> = {
+  requester: "Requester",
   donor: "Donor",
   volunteer: "Volunteer Driver",
   admin: "Coordinator",
+};
+
+const UNASSIGNED_META: { label: string; subtitle: string; actions: QuickAction[] } = {
+  label: "Pending Role Approval",
+  subtitle:
+    "Your account is currently browse-only. Once the Lead Coordinator approves your role, your workspace tools will unlock automatically.",
+  actions: [
+    {
+      title: "Browse Community Needs",
+      description: "Explore open winter aid requests across nearby neighbourhoods (read-only).",
+      to: "/browse",
+      cta: "Browse Needs",
+      icon: HeartHandshake,
+    },
+    {
+      title: "Neighbourhood Map",
+      description: "See general areas where neighbours need support right now.",
+      to: "/map",
+      cta: "Open Area Map",
+      icon: MapIcon,
+    },
+    {
+      title: "How Privacy & Approval Work",
+      description: "Learn how role verification and address privacy protect every neighbour.",
+      to: "/privacy",
+      cta: "Privacy Guide",
+      icon: Lock,
+    },
+  ],
 };
 
 interface QuickAction {
@@ -163,15 +193,16 @@ export function DashboardPage() {
   const myRoleReqQuery = useMyRoleRequest(isAuthenticated && !isAdmin);
   const submitRoleReq = useSubmitRoleRequest();
 
-  const [applyRole, setApplyRole] = useState<RequestedRole>(() =>
-    user?.roles.includes("volunteer") ? "admin" : "volunteer"
-  );
+  const hasAssignedRole = Boolean(user?.primaryRole);
+  const [applyRole, setApplyRole] = useState<RequestedRole>(() => {
+    if (!user?.primaryRole) return "requester";
+    return user.roles.includes("volunteer") ? "admin" : "volunteer";
+  });
   const [applyReason, setApplyReason] = useState("");
   const [applyMessage, setApplyMessage] = useState<string | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
 
-  const role: UserRole = user?.primaryRole ?? "requester";
-  const meta = ROLE_META[role];
+  const meta = user?.primaryRole ? ROLE_META[user.primaryRole] : UNASSIGNED_META;
   const stats = statsQuery.data;
   const recentRequests = (requestsQuery.data?.items ?? []).slice(0, 4);
   const myRoleReq = myRoleReqQuery.data;
@@ -273,12 +304,18 @@ export function DashboardPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 font-heading text-sm font-bold text-navy">
                       <ShieldCheck className="h-4 w-4 text-coral" aria-hidden="true" />
-                      <span>Need Donor, Volunteer, or Coordinator Access?</span>
+                      <span>
+                        {hasAssignedRole
+                          ? "Need Donor, Volunteer, or Coordinator Access?"
+                          : "Choose Your Role for Lead Coordinator Approval"}
+                      </span>
                     </div>
                     <p className="text-xs leading-relaxed text-slate">
                       {myRoleReq?.status === "rejected"
                         ? `Your previous ${REQUESTED_ROLE_LABELS[myRoleReq.requestedRole]} request was declined. You may submit a new request below for Lead Coordinator review.`
-                        : "Submit a request below and the Lead Coordinator will review and activate your role."}
+                        : hasAssignedRole
+                          ? "Submit a request below and the Lead Coordinator will review and activate your additional role."
+                          : "Your account is currently browse-only. Select the role you need below so the Lead Coordinator can approve your workspace."}
                     </p>
                   </div>
 
@@ -289,6 +326,9 @@ export function DashboardPage() {
                       onChange={(e) => setApplyRole(e.target.value as RequestedRole)}
                       className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                     >
+                      {!user?.roles.includes("requester") && (
+                        <option value="requester">Requester</option>
+                      )}
                       {!user?.roles.includes("donor") && <option value="donor">Donor</option>}
                       {!user?.roles.includes("volunteer") && (
                         <option value="volunteer">Volunteer Driver</option>

@@ -37,6 +37,7 @@ export function consumePendingRoleApplication(
   try {
     const parsed = JSON.parse(raw) as Partial<CreateRoleRequestPayload>;
     if (
+      parsed.requestedRole === "requester" ||
       parsed.requestedRole === "donor" ||
       parsed.requestedRole === "volunteer" ||
       parsed.requestedRole === "admin"

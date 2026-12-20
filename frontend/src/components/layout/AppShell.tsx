@@ -50,25 +50,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const hasAssignedRole = Boolean(user && user.roles.length > 0);
+  const roleLabel = user?.primaryRole ? ROLE_LABELS[user.primaryRole] : "Pending Approval";
+
   const workspaceTabs: WorkspaceTab[] = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, visible: true },
     {
       to: "/admin",
       label: "Coordinator Desk",
       icon: ClipboardCheck,
-      visible: hasRole(["admin"]),
+      visible: hasAssignedRole && hasRole(["admin"]),
     },
     {
       to: "/volunteer",
       label: "My Deliveries",
       icon: Truck,
-      visible: hasRole(["volunteer", "admin"]),
+      visible: hasAssignedRole && hasRole(["volunteer", "admin"]),
     },
     {
       to: "/requests/new",
       label: "Ask for Help",
       icon: HandHeart,
-      visible: hasRole(["requester", "admin"]),
+      visible: hasAssignedRole && hasRole(["requester", "admin"]),
     },
     { to: "/browse", label: "Browse Needs", icon: HeartHandshake, visible: true },
     {
@@ -151,9 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <div className="text-right leading-tight">
                   <div className="text-xs font-semibold text-white">{user.name}</div>
-                  <div className="text-[11px] font-medium text-amber">
-                    {ROLE_LABELS[user.primaryRole]}
-                  </div>
+                  <div className="text-[11px] font-medium text-amber">{roleLabel}</div>
                 </div>
                 <Button
                   type="button"
@@ -232,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {isAuthenticated && user ? (
                 <div className="flex items-center justify-between">
                   <div className="text-xs text-white/90">
-                    {user.name} · {ROLE_LABELS[user.primaryRole]}
+                    {user.name} · {roleLabel}
                   </div>
                   <Button
                     type="button"

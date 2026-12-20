@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 import { useRequests } from "@/hooks/useRequests";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import type { PublicAidRequest, RequestFiltersState } from "@/types/warmthlink";
@@ -31,10 +32,14 @@ type ViewMode = "grid" | "map";
 
 export function BrowseRequestsPage() {
   const navigate = useNavigate();
+  const { isAuthenticated, hasRole } = useAuth();
   const [filters, setFilters] = useState<RequestFiltersState>(DEFAULT_FILTERS);
   const [selectedRequest, setSelectedRequest] = useState<PublicAidRequest | null>(null);
   const [pledgeTarget, setPledgeTarget] = useState<PublicAidRequest | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+
+  const canPledge = hasRole(["donor"]);
+  const showOfferAction = !isAuthenticated || canPledge;
 
   const { data, isLoading, isError, error, refetch } = useRequests(filters);
   const createPledge = useCreatePledge();
@@ -48,6 +53,11 @@ export function BrowseRequestsPage() {
 
   const handleOpenPledge = (request: PublicAidRequest) => {
     setSelectedRequest(null);
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: `/requests/${request.id}` } });
+      return;
+    }
+    if (!canPledge) return;
     setPledgeTarget(request);
   };
 
@@ -149,7 +159,7 @@ export function BrowseRequestsPage() {
                 request={request}
                 onSelect={(item) => setSelectedRequest(item)}
                 actionSlot={
-                  request.status !== "delivered" ? (
+                  showOfferAction && request.status !== "delivered" ? (
                     <Button
                       type="button"
                       size="sm"
@@ -172,7 +182,7 @@ export function BrowseRequestsPage() {
         onOpenChange={(open) => {
           if (!open) setSelectedRequest(null);
         }}
-        onPledgeClick={handleOpenPledge}
+        onPledgeClick={showOfferAction ? handleOpenPledge : undefined}
         actionSlot={
           selectedRequest ? (
             <Button asChild variant="secondary">

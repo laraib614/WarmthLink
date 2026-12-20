@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
 from app.core.auth import (
     CurrentUser,
@@ -10,6 +10,7 @@ from app.core.auth import (
     get_current_user_optional,
     require_roles,
 )
+from app.core.config import Settings, get_settings
 from app.core.logging import get_logger
 from app.db.dynamo import DynamoRepository
 from app.dependencies import get_dynamo_repo
@@ -74,12 +75,15 @@ def _to_detail(item: dict[str, Any], user: CurrentUser | None) -> AidRequestDeta
     )
 
 
+SAFE_ID_PATTERN = r"^[A-Za-z0-9_-]{1,128}$"
+
+
 @router.get("/requests", response_model=PublicAidRequestListResponse)
 def list_requests(
-    category: str | None = Query(default=None),
-    status_filter: str | None = Query(default=None, alias="status"),
-    urgency: str | None = Query(default=None),
-    search: str | None = Query(default=None),
+    category: str | None = Query(default=None, max_length=32),
+    status_filter: str | None = Query(default=None, alias="status", max_length=32),
+    urgency: str | None = Query(default=None, max_length=16),
+    search: str | None = Query(default=None, max_length=120),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> PublicAidRequestListResponse:
     items = repo.list_requests(
@@ -93,7 +97,7 @@ def list_requests(
 
 @router.get("/requests/{request_id}", response_model=AidRequestDetail)
 def get_request_detail(
-    request_id: str,
+    request_id: str = Path(..., pattern=SAFE_ID_PATTERN),
     user: CurrentUser | None = Depends(get_current_user_optional),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> AidRequestDetail:
@@ -105,7 +109,7 @@ def get_request_detail(
 
 @router.get("/requests/{request_id}/authorized", response_model=AidRequestDetail)
 def get_request_detail_authorized(
-    request_id: str,
+    request_id: str = Path(..., pattern=SAFE_ID_PATTERN),
     user: CurrentUser = Depends(get_current_user),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> AidRequestDetail:
@@ -124,7 +128,22 @@ def create_request(
     payload: CreateAidRequestPayload,
     user: CurrentUser = Depends(require_roles("requester", "admin")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
+    settings: Settings = Depends(get_settings),
 ) -> AidRequestDetail:
+    # Security (IDOR prevention): attachmentKey must belong to the authenticated uploader's prefix
+    if payload.attachmentKey:
+        expected_prefix = f"uploads/{user.sub}/"
+        is_allowed_local = settings.is_local and payload.attachmentKey.startswith("mock-uploads/")
+        if (
+            ".." in payload.attachmentKey
+            or "\\" in payload.attachmentKey
+            or (not payload.attachmentKey.startswith(expected_prefix) and not is_allowed_local)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Invalid attachment key ownership.",
+            )
+
     now = datetime.now(timezone.utc).isoformat()
     record: dict[str, Any] = {
         "id": str(uuid4()),
@@ -153,8 +172,8 @@ def create_request(
 
 @router.patch("/requests/{request_id}/status", response_model=AidRequestDetail)
 def update_request_status(
-    request_id: str,
     payload: UpdateRequestStatusPayload,
+    request_id: str = Path(..., pattern=SAFE_ID_PATTERN),
     user: CurrentUser = Depends(require_roles("admin", "volunteer")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> AidRequestDetail:
@@ -183,8 +202,8 @@ def update_request_status(
 
 @router.post("/requests/{request_id}/pledge", response_model=PledgeResponse, status_code=status.HTTP_201_CREATED)
 def create_pledge(
-    request_id: str,
     payload: CreatePledgePayload,
+    request_id: str = Path(..., pattern=SAFE_ID_PATTERN),
     user: CurrentUser = Depends(require_roles("donor")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
 ) -> PledgeResponse:

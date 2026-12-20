@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import type { PublicAidRequest, RequestStatus, RequestedRole } from "@/types/warmthlink";
 
 const ROLE_DISPLAY_NAMES: Record<RequestedRole, string> = {
+  requester: "Requester",
   donor: "Donor",
   volunteer: "Volunteer Driver",
   admin: "Coordinator",
@@ -271,7 +272,7 @@ export function AdminTriagePage() {
               )}
             </div>
             <p className="text-xs text-slate">
-              Approve or decline Donor, Volunteer Driver, and Coordinator role requests.
+              Approve or decline Requester, Donor, Volunteer Driver, and Coordinator role requests.
             </p>
           </div>
 

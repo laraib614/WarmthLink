@@ -137,13 +137,23 @@ class AIService:
                     resp.raise_for_status()
                     content = resp.json()["choices"][0]["message"]["content"]
                     parsed = json.loads(content)
+                    valid_categories = {"winter_clothing", "food", "shelter", "medical", "heating", "other"}
+                    valid_urgencies = {"low", "medium", "high"}
+                    raw_cat = str(parsed.get("category", "other")).strip().lower()
+                    raw_urg = str(parsed.get("urgencyAdvisory", "medium")).strip().lower()
+                    raw_items = parsed.get("items", ["winter essentials"])
+                    safe_items = (
+                        [str(i).strip()[:80] for i in raw_items if str(i).strip()][:10]
+                        if isinstance(raw_items, list)
+                        else ["winter essentials"]
+                    ) or ["winter essentials"]
                     return AiParseResponse(
-                        title=str(parsed.get("title", "Winter Aid Request"))[:160],
-                        category=parsed.get("category", "other"),
-                        items=[str(i) for i in parsed.get("items", ["winter essentials"])[:10]] or ["winter essentials"],
-                        urgencyAdvisory=parsed.get("urgencyAdvisory", "medium"),
-                        summary=str(parsed.get("summary", text[:160])),
-                        detectedLanguage=str(parsed.get("detectedLanguage", language_hint or "en")),
+                        title=str(parsed.get("title", "Winter Aid Request")).strip()[:160] or "Winter Aid Request",
+                        category=raw_cat if raw_cat in valid_categories else "other",  # type: ignore[arg-type]
+                        items=safe_items,
+                        urgencyAdvisory=raw_urg if raw_urg in valid_urgencies else "medium",  # type: ignore[arg-type]
+                        summary=str(parsed.get("summary", text[:300])).strip()[:800],
+                        detectedLanguage=str(parsed.get("detectedLanguage", language_hint or "en")).strip()[:16] or "en",
                         advisory=True,
                     )
         except Exception as exc:

@@ -151,18 +151,10 @@ export function LoginPage() {
     setStatusMessage(null);
     try {
       const result = await signUp(values.email, values.password, values.fullName);
-      const needsApproval = values.accountRole !== "requester";
-      if (needsApproval) {
-        savePendingRoleApplication(
-          values.email,
-          values.accountRole as "donor" | "volunteer" | "admin",
-          values.roleReason
-        );
-      }
+      savePendingRoleApplication(values.email, values.accountRole, values.roleReason);
 
-      const roleNote = needsApproval
-        ? " Once you verify your email and sign in, your role request will be sent to the Lead Coordinator for approval."
-        : "";
+      const roleNote =
+        " Once you verify your email and sign in, your role application will be sent to the Lead Coordinator for approval. You can browse community needs while waiting.";
 
       if (result.userConfirmed) {
         setStatusMessage(`Your account is ready. You can sign in below.${roleNote}`);
@@ -384,7 +376,7 @@ export function LoginPage() {
                         {
                           value: "requester" as const,
                           label: "Requester",
-                          note: "Ask for winter aid (instant)",
+                          note: "Ask for winter aid (admin approval)",
                           icon: HandHeart,
                         },
                         {
@@ -435,24 +427,22 @@ export function LoginPage() {
                     </div>
                   </div>
 
-                  {selectedSignupRole !== "requester" && (
-                    <div className="space-y-1.5">
-                      <Label htmlFor="signup-reason">
-                        Short Note for Lead Coordinator{" "}
-                        <span className="font-normal text-slate">(optional)</span>
-                      </Label>
-                      <Input
-                        id="signup-reason"
-                        type="text"
-                        placeholder="e.g., Local volunteer available for weekend winter drop-offs"
-                        {...signUpForm.register("roleReason")}
-                      />
-                      <p className="text-xs text-slate">
-                        Your account starts with basic access until the Lead Coordinator approves
-                        your requested role.
-                      </p>
-                    </div>
-                  )}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="signup-reason">
+                      Short Note for Lead Coordinator{" "}
+                      <span className="font-normal text-slate">(optional)</span>
+                    </Label>
+                    <Input
+                      id="signup-reason"
+                      type="text"
+                      placeholder="e.g., Local resident or volunteer applying for workspace access"
+                      {...signUpForm.register("roleReason")}
+                    />
+                    <p className="text-xs text-slate">
+                      New accounts are browse-only until the Lead Coordinator approves your
+                      requested role.
+                    </p>
+                  </div>
 
                   <Button
                     type="submit"

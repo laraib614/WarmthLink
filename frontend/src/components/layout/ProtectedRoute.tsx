@@ -9,10 +9,10 @@ import { isValidInternalRedirect } from "@/lib/auth";
 import type { UserRole } from "@/types/warmthlink";
 
 const ROLE_DISPLAY_NAMES: Record<UserRole, string> = {
-  requester: "Community Member",
+  requester: "Requester",
   donor: "Donor",
   volunteer: "Volunteer Driver",
-  admin: "Community Coordinator",
+  admin: "Lead Coordinator",
 };
 
 export interface ProtectedRouteProps {
@@ -40,25 +40,45 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && allowedRoles.length > 0 && !hasRole(allowedRoles)) {
-    const currentRoleLabel = user ? ROLE_DISPLAY_NAMES[user.primaryRole] : "Member";
+    const isUnassigned = !user?.primaryRole;
+    const currentRoleLabel = user?.primaryRole ? ROLE_DISPLAY_NAMES[user.primaryRole] : "Unassigned";
     const allowedLabels = allowedRoles.map((r) => ROLE_DISPLAY_NAMES[r]).join(" or ");
 
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <Card className="border-danger/30">
+        <Card className={isUnassigned ? "border-warning/35" : "border-danger/30"}>
           <CardHeader>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-danger/10 text-danger">
+            <div
+              className={`mb-2 flex h-10 w-10 items-center justify-center rounded-xl ${
+                isUnassigned ? "bg-amber/20 text-warning" : "bg-danger/10 text-danger"
+              }`}
+            >
               <ShieldAlert className="h-5 w-5" aria-hidden="true" />
             </div>
-            <CardTitle>This Section Is Restricted</CardTitle>
+            <CardTitle>
+              {isUnassigned ? "Account Awaiting Role Approval" : "This Section Is Restricted"}
+            </CardTitle>
             <CardDescription className="leading-relaxed">
-              You are currently signed in as a <strong>{currentRoleLabel}</strong>. This page is
-              reserved for <strong>{allowedLabels}</strong> accounts to protect community privacy.
+              {isUnassigned ? (
+                <>
+                  Your account has not been assigned a role yet. You can browse community needs and
+                  the neighbourhood map while the Lead Coordinator reviews your application. Once
+                  approved, your workspace tools will unlock automatically.
+                </>
+              ) : (
+                <>
+                  You are currently signed in as a <strong>{currentRoleLabel}</strong>. This page
+                  is reserved for <strong>{allowedLabels}</strong> accounts to protect community
+                  privacy.
+                </>
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">
             <Button asChild variant="default">
-              <Link to="/dashboard">Go to My Workspace</Link>
+              <Link to="/dashboard">
+                {isUnassigned ? "Check Approval Status" : "Go to My Workspace"}
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/browse">Browse Community Needs</Link>

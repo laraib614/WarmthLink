@@ -25,12 +25,14 @@ import { useAuth } from "@/context/AuthContext";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import { useRequestDetail } from "@/hooks/useRequestDetail";
 import { useUpdateRequestStatus } from "@/hooks/useUpdateRequestStatus";
+import { isSafeRequestId } from "@/lib/auth";
 
 export function RequestDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const validId = isSafeRequestId(id) ? id : undefined;
   const location = useLocation();
   const { user, hasRole, isAuthenticated } = useAuth();
-  const { data: request, isLoading, isError, error, refetch } = useRequestDetail(id);
+  const { data: request, isLoading, isError, error, refetch } = useRequestDetail(validId);
   const updateStatusMutation = useUpdateRequestStatus();
   const pledgeMutation = useCreatePledge();
 
@@ -39,6 +41,23 @@ export function RequestDetailPage() {
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const justCreated = Boolean((location.state as { justCreated?: boolean } | null)?.justCreated);
+
+  if (!validId) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-12">
+        <ErrorBanner
+          title="Invalid request link"
+          message="The requested page address is not valid."
+        />
+        <Button asChild variant="outline">
+          <Link to="/browse">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Community Needs
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -79,7 +98,7 @@ export function RequestDetailPage() {
   const canPledge =
     request.status !== "delivered" &&
     (request.status === "pending" || request.status === "verified") &&
-    hasRole(["donor", "admin"]);
+    hasRole(["donor"]);
 
   async function handleMarkDelivered() {
     if (!request) return;

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 
 from app.core.auth import CurrentUser, get_current_user, require_roles
 from app.core.logging import get_logger
@@ -78,8 +78,8 @@ def list_role_requests(
 
 @router.patch("/{user_sub}", response_model=RoleRequestItem)
 def review_role_request(
-    user_sub: str,
     payload: ReviewRoleRequestPayload,
+    user_sub: str = Path(..., pattern=r"^[A-Za-z0-9_-]{1,128}$"),
     admin: CurrentUser = Depends(require_roles("admin")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
     cognito: CognitoRoleService = Depends(get_cognito_service),

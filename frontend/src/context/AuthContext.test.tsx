@@ -6,6 +6,7 @@ import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { AuthProvider } from "@/context/AuthContext";
 import {
   extractRolesFromClaims,
+  isSafeRequestId,
   isValidInternalRedirect,
   parseJwtPayload,
   pickPrimaryRole,
@@ -37,14 +38,23 @@ describe("auth utilities & security guards", () => {
     expect(pickPrimaryRole(roles)).toBe("admin");
   });
 
-  it("defaults empty Cognito groups to requester", () => {
-    expect(extractRolesFromClaims({ sub: "u-2" })).toEqual(["requester"]);
+  it("returns empty roles for unassigned Cognito users until Lead Admin approves", () => {
+    const roles = extractRolesFromClaims({ sub: "u-2" });
+    expect(roles).toEqual([]);
+    expect(pickPrimaryRole(roles)).toBeNull();
   });
 
-  it("blocks open-redirect URLs in redirect validation", () => {
+  it("blocks open-redirect, backslash, protocol, and malformed ID URL attacks", () => {
     expect(isValidInternalRedirect("/admin")).toBe(true);
+    expect(isValidInternalRedirect("/requests/req-demo-001")).toBe(true);
     expect(isValidInternalRedirect("//evil.example.com")).toBe(false);
+    expect(isValidInternalRedirect("/\\evil.example.com")).toBe(false);
     expect(isValidInternalRedirect("https://evil.example.com")).toBe(false);
+    expect(isValidInternalRedirect("/javascript:alert(1)")).toBe(false);
+    expect(isValidInternalRedirect("/unknown-external-path")).toBe(false);
+    expect(isSafeRequestId("req-demo-001")).toBe(true);
+    expect(isSafeRequestId("../stats")).toBe(false);
+    expect(isSafeRequestId("req$bad!id")).toBe(false);
   });
 
   it("redirects unauthenticated users to /login and blocks unauthorized roles", async () => {

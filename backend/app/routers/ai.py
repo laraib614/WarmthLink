@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.core.auth import CurrentUser, get_current_user
+from app.core.auth import CurrentUser, require_roles
 from app.core.config import Settings, get_settings
 from app.db.dynamo import DynamoRepository
 from app.dependencies import get_ai_service, get_dynamo_repo
@@ -27,7 +27,7 @@ def _enforce_ai_rate_limit(user: CurrentUser, repo: DynamoRepository, settings: 
 @router.post("/parse", response_model=AiParseResponse)
 async def ai_parse_request(
     payload: AiParseRequest,
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_roles("requester", "donor", "volunteer", "admin")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
     ai_service: AIService = Depends(get_ai_service),
     settings: Settings = Depends(get_settings),
@@ -39,7 +39,7 @@ async def ai_parse_request(
 @router.post("/translate", response_model=AiTranslateResponse)
 async def ai_translate_text(
     payload: AiTranslateRequest,
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_roles("requester", "donor", "volunteer", "admin")),
     repo: DynamoRepository = Depends(get_dynamo_repo),
     ai_service: AIService = Depends(get_ai_service),
     settings: Settings = Depends(get_settings),

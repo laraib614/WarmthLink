@@ -59,6 +59,12 @@ class DynamoRepository:
     def rate_limits_table(self) -> Any:
         return self.resource.Table(self.settings.dynamodb_rate_limits_table)
 
+    PUBLIC_PROJECTION = (
+        "id, title, description, category, #items, #st, urgencyAdvisory, "
+        "neighborhood, approxLat, approxLng, createdAt"
+    )
+    PUBLIC_ATTR_NAMES = {"#st": "status", "#items": "items"}
+
     def list_requests(
         self,
         category: str | None = None,
@@ -66,10 +72,14 @@ class DynamoRepository:
         urgency: str | None = None,
         search: str | None = None,
     ) -> list[dict[str, Any]]:
+        # Defense-in-depth: public queries project ONLY non-PII fields so exactAddress/contactNotes
+        # are never even read into memory during public listings.
         if status and status != "all":
             resp = self.requests_table.query(
                 IndexName="StatusCreatedAtIndex",
                 KeyConditionExpression=Key("status").eq(status),
+                ProjectionExpression=self.PUBLIC_PROJECTION,
+                ExpressionAttributeNames=self.PUBLIC_ATTR_NAMES,
                 ScanIndexForward=False,
             )
             items = [_from_dynamo(i) for i in resp.get("Items", [])]
@@ -77,11 +87,16 @@ class DynamoRepository:
             resp = self.requests_table.query(
                 IndexName="CategoryCreatedAtIndex",
                 KeyConditionExpression=Key("category").eq(category),
+                ProjectionExpression=self.PUBLIC_PROJECTION,
+                ExpressionAttributeNames=self.PUBLIC_ATTR_NAMES,
                 ScanIndexForward=False,
             )
             items = [_from_dynamo(i) for i in resp.get("Items", [])]
         else:
-            resp = self.requests_table.scan()
+            resp = self.requests_table.scan(
+                ProjectionExpression=self.PUBLIC_PROJECTION,
+                ExpressionAttributeNames=self.PUBLIC_ATTR_NAMES,
+            )
             items = [_from_dynamo(i) for i in resp.get("Items", [])]
             items.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
 

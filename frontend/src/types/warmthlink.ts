@@ -116,7 +116,7 @@ export interface PresignUploadResponse {
   expiresIn: number;
 }
 
-export type RequestedRole = "donor" | "volunteer" | "admin";
+export type RequestedRole = "requester" | "donor" | "volunteer" | "admin";
 export type RoleRequestStatus = "pending" | "approved" | "rejected";
 
 export interface RoleRequestItem {

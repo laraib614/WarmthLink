@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { AuthProvider } from "@/context/AuthContext";
 import { LandingPage } from "@/pages/public/LandingPage";
 
 describe("LandingPage (production public home)", () => {
@@ -10,9 +11,11 @@ describe("LandingPage (production public home)", () => {
 
     render(
       <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <LandingPage requestAidPath="/requests/new" />
-        </MemoryRouter>
+        <AuthProvider>
+          <MemoryRouter>
+            <LandingPage requestAidPath="/requests/new" />
+          </MemoryRouter>
+        </AuthProvider>
       </QueryClientProvider>
     );
 

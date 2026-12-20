@@ -7,13 +7,14 @@ import {
   Map as MapIcon,
   Truck,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { PledgeFormModal } from "@/components/forms/PledgeFormModal";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
 import { RequestCard } from "@/components/shared/RequestCard";
 import { RequestDetailModal } from "@/components/shared/RequestDetailModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/context/AuthContext";
 import { useCreatePledge } from "@/hooks/useCreatePledge";
 import { useRequests } from "@/hooks/useRequests";
 import type { PublicAidRequest } from "@/types/warmthlink";
@@ -74,11 +75,16 @@ const SIMPLE_STORY = [
 ];
 
 export function LandingPage({ requestAidPath = "/requests/new" }: LandingPageProps) {
+  const navigate = useNavigate();
+  const { isAuthenticated, hasRole } = useAuth();
   const requestsQuery = useRequests();
   const createPledge = useCreatePledge();
 
   const [selectedRequest, setSelectedRequest] = useState<PublicAidRequest | null>(null);
   const [pledgeTarget, setPledgeTarget] = useState<PublicAidRequest | null>(null);
+
+  const canPledge = hasRole(["donor"]);
+  const showOfferAction = !isAuthenticated || canPledge;
 
   const openRequests = (requestsQuery.data?.items ?? [])
     .filter((item) => item.status !== "delivered")
@@ -86,6 +92,11 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
 
   function handleOpenPledge(request: PublicAidRequest) {
     setSelectedRequest(null);
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: `/requests/${request.id}` } });
+      return;
+    }
+    if (!canPledge) return;
     setPledgeTarget(request);
   }
 
@@ -183,10 +194,12 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
                 request={request}
                 onSelect={(item) => setSelectedRequest(item)}
                 actionSlot={
-                  <Button type="button" size="sm" onClick={() => handleOpenPledge(request)}>
-                    <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Offer Help</span>
-                  </Button>
+                  showOfferAction ? (
+                    <Button type="button" size="sm" onClick={() => handleOpenPledge(request)}>
+                      <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Offer Help</span>
+                    </Button>
+                  ) : undefined
                 }
               />
             ))}
@@ -297,7 +310,7 @@ export function LandingPage({ requestAidPath = "/requests/new" }: LandingPagePro
         onOpenChange={(open) => {
           if (!open) setSelectedRequest(null);
         }}
-        onPledgeClick={handleOpenPledge}
+        onPledgeClick={showOfferAction ? handleOpenPledge : undefined}
         actionSlot={
           selectedRequest ? (
             <Button asChild variant="secondary">

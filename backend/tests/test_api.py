@@ -516,3 +516,107 @@ def test_role_request_and_admin_approval_flow():
         assert fake_cognito_client.assigned == [("ap-southeast-2_TEST", "user-sub-123", "volunteer")]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_unassigned_user_blocked_and_cybersecurity_hardening():
+    from app.db.memory import InMemoryRepository
+    from app.dependencies import get_dynamo_repo
+    from app.main import app
+
+    repo = InMemoryRepository(seed=True)
+    app.dependency_overrides[get_dynamo_repo] = lambda: repo
+    try:
+        c = TestClient(app)
+        unassigned_headers = {
+            "X-Dev-User-Id": "new-unassigned-user",
+            "X-Dev-User-Groups": "",
+            "X-Dev-User-Email": "newuser@example.com",
+            "X-Dev-User-Name": "New User",
+        }
+
+        # Unassigned user CAN browse public requests & submit role application (including requester)
+        r_browse = c.get("/api/requests", headers=unassigned_headers)
+        assert r_browse.status_code == 200
+        assert r_browse.headers.get("X-Content-Type-Options") == "nosniff"
+        assert r_browse.headers.get("X-Frame-Options") == "DENY"
+
+        r_apply = c.post(
+            "/api/role-requests",
+            headers=unassigned_headers,
+            json={"requestedRole": "requester", "reason": "Need winter coats"},
+        )
+        assert r_apply.status_code == 201
+        assert r_apply.json()["status"] == "pending"
+        assert "no-store" in (r_apply.headers.get("Cache-Control") or "")
+
+        # Unassigned user CANNOT perform ANY work action (strictly 403)
+        assert (
+            c.post(
+                "/api/requests",
+                headers=unassigned_headers,
+                json={
+                    "title": "Blocked request",
+                    "category": "winter_clothing",
+                    "description": "Should be blocked until role approved.",
+                    "items": ["coat"],
+                    "neighborhood": "Northside",
+                },
+            ).status_code
+            == 403
+        )
+        assert (
+            c.post(
+                "/api/uploads/presign",
+                headers=unassigned_headers,
+                json={"filename": "note.png", "contentType": "image/png", "sizeBytes": 1000},
+            ).status_code
+            == 403
+        )
+        assert (
+            c.post(
+                "/api/ai/parse",
+                headers=unassigned_headers,
+                json={"text": "Need warm blankets urgently tonight"},
+            ).status_code
+            == 403
+        )
+        assert (
+            c.post(
+                "/api/geocode",
+                headers=unassigned_headers,
+                json={"query": "Delhi"},
+            ).status_code
+            == 403
+        )
+        assert (
+            c.post(
+                "/api/requests/req-001/pledge",
+                headers=unassigned_headers,
+                json={
+                    "message": "Have blankets",
+                    "offeredItems": ["blankets"],
+                    "estimatedDropoffWindow": "Tomorrow",
+                },
+            ).status_code
+            == 403
+        )
+
+        # Malformed URL path ID rejected (422)
+        assert c.get("/api/requests/invalid$id!").status_code == 422
+
+        # Cross-user attachmentKey IDOR rejected (403)
+        r_idor = c.post(
+            "/api/requests",
+            headers={"X-Dev-User-Id": "req-user-a", "X-Dev-User-Groups": "requester"},
+            json={
+                "title": "IDOR attachment attempt",
+                "category": "food",
+                "description": "Attempting to reference another user's private upload.",
+                "items": ["rice"],
+                "neighborhood": "Northside",
+                "attachmentKey": "uploads/other-user-b/private.png",
+            },
+        )
+        assert r_idor.status_code == 403
+    finally:
+        app.dependency_overrides.clear()
