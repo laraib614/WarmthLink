@@ -2,7 +2,7 @@
 
 - **Live Application:** https://warmthlink.d35m2n0iy5p4vj.amplifyapp.com
 - **Public Repository:** https://github.com/laraib614/WarmthLink
-- **Team:** Laraib Jamal (`laraib`), Nadeem (`nadeem`), Huzaifa (`huzaifa`)
+- **Team:** Muhammad Laraib Jamal (`laraib`), Nadeem Siddique (`nadeem`), Huzaifa Irfan (`huzaifa`)
 
 ---
 

@@ -1,23 +1,40 @@
-# Dependencies
+# Dependencies & Build Outputs
 node_modules/
 frontend/node_modules/
 frontend/dist/
+*.zip
 
-# Environment & Secrets
+# Environment, Secrets & Credentials
 .env
 .env.*
+frontend/.env
+frontend/.env.*
+backend/.env
+backend/.env.*
 !.env.example
 !frontend/.env.example
+!backend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+credentials
 
 # Python / Backend / AWS SAM
 .venv/
+backend/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 .aws-sam/
+infra/.aws-sam/
 samconfig.toml
+infra/samconfig.toml
+!infra/samconfig.toml.example
 
-# OS & Editor
+# Logs & Editor / OS Files
+*.log
 .DS_Store
 Thumbs.db
 .vscode/

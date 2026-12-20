@@ -62,9 +62,9 @@ WarmthLink/
 
 ## Team
 
-- **Nadeem (`nadeem`)** — AWS Infrastructure, Security & Backend Lead
-- **Laraib (`laraib`)** — Frontend Architecture, Auth, Maps, Uploads, Integration & AWS Deployment Lead
-- **Huzaifa (`huzaifa`)** — Frontend Shared UI, Forms (RHF + Zod), Stats Chart & Public Pages
+- **Nadeem Siddique (`nadeem`)** — AWS Infrastructure, Security & Backend Lead
+- **Muhammad Laraib Jamal (`laraib`)** — Frontend Architecture, Auth, Maps, Uploads, Integration & AWS Deployment Lead
+- **Huzaifa Irfan (`huzaifa`)** — Frontend Shared UI, Forms (RHF + Zod), Stats Chart & Public Pages
 
 ---
 

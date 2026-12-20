@@ -507,7 +507,7 @@ def test_role_request_and_admin_approval_flow():
             headers={
                 "X-Dev-User-Id": "admin-sub-1",
                 "X-Dev-User-Groups": "admin",
-                "X-Dev-User-Email": "masterlaraib123+admin@gmail.com",
+                "X-Dev-User-Email": "admin@warmthlink.example",
             },
             json={"decision": "approved"},
         )

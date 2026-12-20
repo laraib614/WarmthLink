@@ -11,9 +11,9 @@
 ## 2. Team Roster & Branch Ownership
 | Member | Branch | Responsibility |
 | :--- | :--- | :--- |
-| **Nadeem** | `nadeem` | AWS SAM infrastructure, security policies, FastAPI backend, DynamoDB, S3 presign, Groq AI service, Nominatim geocode proxy, seed script, `pytest` suite |
-| **Laraib** | `laraib` | Frontend architecture, `apiClient`, Cognito Auth & RBAC route guards, role approval workflow, TanStack Query/AI/geocode/upload hooks, privacy-safe Leaflet map & pin picker, S3 upload widget, app pages, Amplify config, AWS deployment & integration lead |
-| **Huzaifa** | `huzaifa` | Shared UI components (`StatusBadge`, `UrgencyBadge`, `CategoryChip`, `RequestCard`, `RequestFilters`, `RequestDetailModal`, `CategorySummaryChart`, `LoadingSkeleton`, `EmptyState`, `ErrorBanner`, `AppFooter`), RHF+Zod forms (`AidRequestForm`, `PledgeFormModal`), `BrowseRequestsPage`, public pages |
+| **Nadeem Siddique** | `nadeem` | AWS SAM infrastructure, security policies, FastAPI backend, DynamoDB, S3 presign, Groq AI service, Nominatim geocode proxy, seed script, `pytest` suite |
+| **Muhammad Laraib Jamal** | `laraib` | Frontend architecture, `apiClient`, Cognito Auth & RBAC route guards, role approval workflow, TanStack Query/AI/geocode/upload hooks, privacy-safe Leaflet map & pin picker, S3 upload widget, app pages, Amplify config, AWS deployment & integration lead |
+| **Huzaifa Irfan** | `huzaifa` | Shared UI components (`StatusBadge`, `UrgencyBadge`, `CategoryChip`, `RequestCard`, `RequestFilters`, `RequestDetailModal`, `CategorySummaryChart`, `LoadingSkeleton`, `EmptyState`, `ErrorBanner`, `AppFooter`), RHF+Zod forms (`AidRequestForm`, `PledgeFormModal`), `BrowseRequestsPage`, public pages |
 
 ## 3. User Roles & Approval Flow
 1. **Requester (`requester`):** Active immediately after email verification. Submits aid requests with optional multilingual AI quick-fill, approximate map area selection, private delivery address, and optional private file upload.
