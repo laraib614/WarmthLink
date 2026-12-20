@@ -1,18 +1,22 @@
 # WarmthLink
 
-WarmthLink is a privacy-first community aid coordination platform built for an AWS Hackathon. It connects people requesting urgent community aid (winter clothing, food, heating, shelter, and basic medical supplies) with donors, verified volunteers, and NGO coordinators—without publicly exposing sensitive home addresses.
+WarmthLink is a privacy-first community winter-aid coordination platform built for an AWS Hackathon. It connects neighbours requesting urgent essentials (winter clothing, food, heating, shelter, and basic medical supplies) with donors, verified volunteers, and local coordinators—without publicly exposing sensitive home addresses.
+
+- **Live Deployment (AWS Amplify):** https://warmthlink.d35m2n0iy5p4vj.amplifyapp.com
+- **Hackathon Submission Writeup:** [SUBMISSION.md](./SUBMISSION.md)
 
 ---
 
 ## Problem & Solution
 
-**The Problem:** During urgent community needs, aid requests are often scattered across informal chats and spreadsheets—slowing down coordination and risking the exposure of personal addresses and contact information.
+**The Problem:** During winter cold snaps and urgent community needs, aid requests are often scattered across informal chats and spreadsheets—slowing down coordination and risking the exposure of personal addresses and contact information.
 
 **The Solution:**
-- **Advisory AI-Assisted Intake:** Requesters describe needs in plain language; Groq LLM extracts structured fields, urgency signals, and translations strictly as **advisory drafts** (`advisory: true`) requiring explicit human review before submission.
-- **Privacy-Safe Public Discovery:** Public APIs and the interactive Leaflet map display only approximate neighborhood zones (~700m–1.1km precision)—never exact street addresses.
-- **Verified Volunteer Delivery:** NGO/Admin coordinators verify requests and assign trusted volunteers. Only the assigned volunteer, requester, or an admin can unlock exact delivery details via `GET /api/requests/{id}/authorized`.
-- **Zero-Cost Serverless Architecture:** Built for AWS Free Tier and student credits—no NAT Gateways, no ALB, no WAF, no Secrets Manager, and DynamoDB provisioned within the Always Free `25 RCU / 25 WCU` cap.
+- **Advisory Multilingual AI Intake:** Neighbours describe what they need in plain or mixed language (including Hinglish, Hindi, Urdu, Arabic, French, or Spanish). Groq LLM (`qwen/qwen3.8-27b` with automatic `openai/gpt-oss-20b` + deterministic fallback) turns rough notes into a clear title, structured items, category, advisory priority, and a respectful 2–3 sentence English description (`advisory: true`) requiring explicit user review before filling the form.
+- **Privacy-Safe Public Discovery:** Public APIs and the interactive Leaflet map display only approximate neighbourhood zones (~780 m – 1.1 km precision)—never exact street addresses.
+- **Role Selection & Lead Coordinator Approval:** Users select their desired account type during sign-up (**Requester**, **Donor**, **Volunteer Driver**, or **Coordinator**). Requesters gain immediate access, while elevated role applications stay `pending` until approved by the Lead Coordinator in `/admin`, which assigns the real **Amazon Cognito Group** server-side.
+- **Verified Volunteer Delivery:** Coordinators verify requests and assign vetted volunteers. Only the assigned volunteer, requester, or an admin can unlock exact delivery details via `GET /api/requests/{id}/authorized` behind an explicit reveal button.
+- **Zero-Cost Serverless AWS Architecture:** Deployed via AWS SAM (`ap-southeast-2`) within AWS Free Tier / Always Free limits—no NAT Gateways, no ALB, no WAF, no Secrets Manager, and DynamoDB provisioned at `18 RCU / 18 WCU` (≤ `25/25` Always Free).
 
 ---
 
@@ -20,20 +24,20 @@ WarmthLink is a privacy-first community aid coordination platform built for an A
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite 6, Tailwind CSS v4 (Alpine Twilight theme), `shadcn/ui` (Radix), TanStack Query v5, React Hook Form + Zod, React Leaflet (OpenStreetMap), Recharts, Lucide React, `amazon-cognito-identity-js` v10 |
+| **Frontend** | React 19, TypeScript, Vite 6, Tailwind CSS v4 (**Alpine Twilight** theme), `shadcn/ui` (Radix), TanStack Query v5, React Hook Form + Zod, React Leaflet (OpenStreetMap), Recharts, Lucide React, `amazon-cognito-identity-js` v10 |
 | **Backend** | Python 3.12, FastAPI, Mangum (`lifespan="off"`), Pydantic v2, `httpx`, `boto3` (runtime-provided on Lambda) |
-| **AWS Services** | AWS Amplify Hosting, Amazon API Gateway HTTP API (v2), AWS Lambda (`arm64`), Amazon Cognito User Pool (4 Groups), Amazon DynamoDB (Provisioned `18 RCU / 18 WCU`), Private Amazon S3 (60s Presigned PUT + 7-day lifecycle), AWS SSM Parameter Store (Standard `SecureString`), Amazon CloudWatch Logs (7-day retention), IAM least privilege |
-| **AI & Maps** | Groq API (12s timeout + deterministic fallback), OpenStreetMap Nominatim (server-side proxy with `User-Agent`, 1 req/sec throttle, and caching) |
+| **AWS Services** | AWS Amplify Hosting, Amazon API Gateway HTTP API (v2), AWS Lambda (`arm64`), Amazon Cognito User Pool (4 Groups + Admin approval), Amazon DynamoDB (Provisioned `18 RCU / 18 WCU`), Private Amazon S3 (60s Presigned PUT + 7-day lifecycle), AWS SSM Parameter Store (Standard `SecureString`), Amazon CloudWatch Logs (7-day retention), AWS IAM, AWS SAM, AWS Budgets |
+| **AI & Maps** | Groq API (`qwen/qwen3.8-27b` + `openai/gpt-oss-20b` fallback + deterministic fallback, 12s timeout, 20 calls/user/day DynamoDB rate limit), OpenStreetMap Nominatim (server-side proxy with `User-Agent`, 1 req/sec throttle, and caching) |
 
 ---
 
 ## Security & Ethics Guardrails
 
-- **Cognito Groups RBAC:** `requester`, `donor`, `volunteer`, and `admin` are enforced server-side via JWT claims (`cognito:groups`). Users cannot self-assign privileged roles during sign-up.
-- **API Gateway JWT Authorizer:** Validates signatures at the edge before Lambda runs on protected routes.
-- **Location Privacy:** Coordinates rounded to 2 decimal places; `exactAddress` and `contactNotes` are redacted from all public responses and masked behind an explicit reveal toggle for authorized users.
+- **Cognito Groups RBAC & Server-Side Approval:** `requester`, `donor`, `volunteer`, and `admin` are enforced server-side via JWT claims (`cognito:groups`). Elevated roles are never self-granted on the client; Lead Admin approval invokes scoped `cognito-idp:AdminAddUserToGroup`.
+- **API Gateway JWT Authorizer:** Validates signatures at the edge before Lambda executes on all protected routes.
+- **Location Privacy:** Coordinates rounded to 2 decimal places; `exactAddress` and `contactNotes` are redacted from all public responses and masked behind an explicit click-to-reveal toggle for authorized users.
 - **Advisory AI Only:** Human coordinators make all verification, prioritization, and volunteer assignment decisions.
-- **PII-Scrubbed Logging:** Structured JSON logs redact emails, phone numbers, JWTs, and private addresses.
+- **PII-Scrubbed Logging:** Structured JSON logs redact emails, phone numbers, JWTs, API keys, and private addresses.
 - **No Fake Statistics:** All KPI cards and Recharts visualizations compute strictly from stored backend records.
 
 ---
@@ -42,13 +46,14 @@ WarmthLink is a privacy-first community aid coordination platform built for an A
 
 ```text
 WarmthLink/
-├── infra/                # AWS SAM template (template.yaml) and sample config
-├── backend/              # FastAPI app, auth/RBAC, DynamoDB/Memory repos, S3, AI, geocode, pytest
+├── infra/                # AWS SAM template (template.yaml) & sample config
+├── backend/              # FastAPI app, Cognito/RBAC, DynamoDB/Memory repos, S3, AI, geocode, pytest
 ├── frontend/             # React 19 + Vite SPA (Alpine Twilight theme, hero media, pages, hooks, Vitest)
-├── docs/api-contract.md  # Shared REST & privacy contract
-├── scripts/              # Demo data seeding script (seed_demo_data.py)
+├── docs/api-contract.md  # Shared REST, RBAC & privacy contract
+├── scripts/              # build_lambda.py (zero-Docker arm64), seed_demo_data.py, teardown_aws.ps1
 ├── amplify.yml           # AWS Amplify build & HTTP security header configuration
-├── context.md            # Project context, roles, team roster, and milestones
+├── SUBMISSION.md         # Hackathon judge writeup (problem, build, AWS architecture & cost rationale)
+├── context.md            # Project context, roles, team roster, and completed milestones
 ├── decision.md           # Architectural, security, and $0 cost decision log
 └── design.md             # System design, routes, DynamoDB capacity, and visual system
 ```
@@ -58,7 +63,7 @@ WarmthLink/
 ## Team
 
 - **Nadeem (`nadeem`)** — AWS Infrastructure, Security & Backend Lead
-- **Laraib (`laraib`)** — Frontend Architecture, Auth, Maps, Uploads & Integration Lead
+- **Laraib (`laraib`)** — Frontend Architecture, Auth, Maps, Uploads, Integration & AWS Deployment Lead
 - **Huzaifa (`huzaifa`)** — Frontend Shared UI, Forms (RHF + Zod), Stats Chart & Public Pages
 
 ---
@@ -80,7 +85,7 @@ $env:USE_IN_MEMORY_DB="true"
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
 
-Run backend tests:
+Run backend tests (`10` tests):
 ```powershell
 cd backend
 .\.venv\Scripts\pytest.exe -v
@@ -97,7 +102,7 @@ $env:VITE_USE_MOCK_API="false"
 npm run dev
 ```
 
-*(Or create `frontend/.env.local` with those two lines, or set `$env:VITE_USE_MOCK_API="true"` to run frontend standalone.)*
+*(Set `$env:VITE_USE_MOCK_API="true"` to run the frontend standalone without the backend.)*
 
 Run frontend tests (`31` tests) and production build:
 ```powershell
@@ -106,4 +111,18 @@ npm run test
 npm run build
 ```
 
-> **Note:** Cloud deployment (AWS SAM + Amplify + Cognito + SSM) is intentionally held until local verification is approved.
+---
+
+## Deploying & Tearing Down on AWS
+
+```powershell
+# 1. Build Linux arm64 Python 3.12 Lambda bundle (no Docker required on Windows)
+.\backend\.venv\Scripts\python.exe .\scripts\build_lambda.py
+
+# 2. Deploy serverless backend via AWS SAM
+cd infra
+sam deploy --guided
+
+# 3. Clean teardown after judging (removes Amplify, SAM stack, versioned S3 buckets & SSM secret)
+.\scripts\teardown_aws.ps1
+```

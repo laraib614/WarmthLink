@@ -199,3 +199,33 @@ Authentication: Amazon Cognito JWT (`Authorization: Bearer <id_or_access_token>`
 - `POST /api/geocode` (Authenticated)
 - **Request Body:** `{ "query": "North York, Toronto" }`
 - **Response `200`:** `{ "approxLat": 43.76, "approxLng": -79.41, "displayName": "North York, Toronto, Ontario, Canada" }`
+
+---
+
+## Account Role Applications & Lead Coordinator Approvals
+
+### 13. Submit Role Access Application
+- `POST /api/role-requests` (Authenticated — uses verified JWT `sub`, `email`, and `name`)
+- **Request Body:**
+  ```json
+  {
+    "requestedRole": "donor | volunteer | admin",
+    "reason": "Optional short note for the Lead Coordinator"
+  }
+  ```
+- **Response `201`:** `RoleRequestItem` (`status: "pending"`)
+- **Security Rule:** Elevated roles are **never** self-granted. Applications remain `"pending"` until reviewed by an `admin`.
+
+### 14. Get Own Role Application Status
+- `GET /api/role-requests/me` (Authenticated)
+- **Response `200`:** `{ "item": RoleRequestItem | null }`
+
+### 15. List All Role Applications
+- `GET /api/role-requests` (Role: `admin` only — returns `403` for all non-admins)
+- **Response `200`:** `{ "items": [ RoleRequestItem ] }` (pending applications sorted first)
+
+### 16. Approve or Decline Role Application
+- `PATCH /api/role-requests/{user_sub}` (Role: `admin` only — returns `403` for all non-admins)
+- **Request Body:** `{ "decision": "approved | rejected" }`
+- **Side Effect on `"approved"`:** Backend calls `cognito-idp:AdminAddUserToGroup` to assign the user to the approved Cognito Group (`donor`, `volunteer`, or `admin`).
+- **Response `200`:** Updated `RoleRequestItem` (`status`, `reviewedAt`, `reviewedBy`)
